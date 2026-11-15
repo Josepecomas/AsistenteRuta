@@ -3,6 +3,11 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <!-- Forzar a Chrome a no usar caché antigua (Evitar el fallo del coche anterior) -->
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+  <meta http-equiv="Pragma" content="no-cache">
+  <meta http-equiv="Expires" content="0">
+  
   <title>Asistente de Ruta - Modo Cabina</title>
   <meta name="theme-color" content="#020617">
   <!-- Tailwind CSS -->
@@ -130,6 +135,25 @@
       </div>
     </section>
 
+    <!-- KILÓMETROS Y OBSERVACIONES (Se activa al cargar el coche) -->
+    <section id="panel-km-notas" class="opacity-40 transition-opacity duration-300 pointer-events-none bg-slate-900 border border-slate-700 rounded-2xl p-4 shadow-lg mb-4 mt-2">
+      <div class="space-y-3">
+        <div>
+          <label for="input-km" class="block text-xs font-semibold text-slate-400 uppercase mb-1">Kilómetros del Servicio</label>
+          <div class="relative">
+            <input type="number" step="0.1" id="input-km" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-4 py-3 text-white font-bold text-lg focus:outline-none focus:border-emerald-500 transition-colors placeholder-slate-500" placeholder="Ej. 15.4">
+            <div class="absolute inset-y-0 right-0 pr-4 flex items-center pointer-events-none">
+              <span class="text-slate-500 font-bold">km</span>
+            </div>
+          </div>
+        </div>
+        <div>
+          <label for="input-notas" class="block text-xs font-semibold text-slate-400 uppercase mb-1">Notas para la Base</label>
+          <textarea id="input-notas" rows="2" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-4 py-3 text-white text-sm focus:outline-none focus:border-emerald-500 transition-colors placeholder-slate-500 resize-none" placeholder="Añade desviaciones, taller cerrado, incidencias..."></textarea>
+        </div>
+      </div>
+    </section>
+
     <!-- BOTÓN FINALIZAR -->
     <button id="btn-finalizar" type="button" class="w-full bg-emerald-600/30 text-white/40 font-black text-lg py-4 rounded-2xl shadow-xl flex items-center justify-center space-x-2 uppercase tracking-wide cursor-not-allowed pointer-events-none transition-all duration-300">
       <i class="fa-solid fa-lock"></i>
@@ -174,7 +198,7 @@
       const STORAGE_KEY = 'asistente_ruta_partes_semana';
       const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxUURn-YFf_9Q_jezEFhcjXniveTWT-pcU8aUpKTzEnln4PKlfaEd2v-292wkJGzjrU/exec";
 
-      // 1. Lectura compatible de parámetros
+      // 1. Lectura compatible de parámetros (Incluyendo KM)
       const params = new URLSearchParams(window.location.search);
       const expediente = (params.get('exp') || '---').trim();
       const matricula = (params.get('matricula') || params.get('mat') || '---').trim().toUpperCase();
@@ -193,6 +217,7 @@
       const coordsRec = (params.get('coords_rec') || params.get('rec_coord') || '').trim();
       const coordsEnt = (params.get('coords_ent') || params.get('ent_coord') || '').trim();
       const telRaw = (params.get('tel') || '').trim();
+      const kmUrl = (params.get('km') || '').trim();
 
       if (params.toString() !== "") {
         document.getElementById('val-exp').innerText = 'EXP. ' + expediente;
@@ -207,24 +232,36 @@
         document.getElementById('val-pob-rec').innerText = pobRec;
         document.getElementById('val-dir-ent').innerText = dirEnt;
         document.getElementById('val-pob-ent').innerText = pobEnt;
+        
+        // Poner los KM automáticamente si vienen en el enlace
+        if (kmUrl) {
+          document.getElementById('input-km').value = kmUrl;
+        }
 
-        // Llamada telefónica limpia
+        // LIMPIEZA INTELIGENTE DE TELÉFONO (Evita números duplicados)
         const btnLlamar = document.getElementById('btn-llamar');
         const btnWhatsapp = document.getElementById('btn-whatsapp');
 
         if (telRaw) {
-          let telDigitos = telRaw.replace(/\D/g, '');
-          let telLlamada = telDigitos;
-          if (telLlamada.startsWith('34') && telLlamada.length === 11) {
-            telLlamada = telLlamada.substring(2);
+          let telLlamada = "";
+          // Buscar el primer móvil o fijo de España válido (9 dígitos que empiezan por 6, 7 o 9)
+          const matchTelefono = telRaw.match(/[679]\d{8}/); 
+          if (matchTelefono) {
+            telLlamada = matchTelefono[0];
+          } else {
+            // Si tiene un formato rarísimo, limpiar todo y coger los últimos 9 dígitos
+            telLlamada = telRaw.replace(/\D/g, '').slice(-9); 
           }
-          btnLlamar.href = 'tel:' + telLlamada;
-          document.getElementById('txt-btn-llamar').innerText = 'Llamar';
 
-          let telWa = telDigitos;
-          if (telWa.length === 9) telWa = '34' + telWa;
-          const textoWa = encodeURIComponent(`Hola ${contacto}, soy de la grúa. Llego a la dirección en unos minutos.`);
-          btnWhatsapp.href = `https://wa.me/${telWa}?text=${textoWa}`;
+          if (telLlamada.length >= 9) {
+            btnLlamar.href = 'tel:+34' + telLlamada;
+            document.getElementById('txt-btn-llamar').innerText = 'Llamar';
+            
+            const textoWa = encodeURIComponent(`Hola ${contacto}, soy de la grúa. Llego a la dirección en unos minutos.`);
+            btnWhatsapp.href = `https://wa.me/34${telLlamada}?text=${textoWa}`;
+          } else {
+            btnLlamar.href = 'tel:' + telRaw; // Fallback
+          }
         } else {
           btnLlamar.classList.add('opacity-40', 'pointer-events-none');
           document.getElementById('txt-btn-llamar').innerText = 'Sin tel.';
@@ -254,7 +291,7 @@
         }
       }
 
-      // 2. Control de Cerrojos y Cámara corregido
+      // 2. Control de Cerrojos y Cámara (Sin bloqueos de setTimeout)
       const btnRecogida = document.getElementById('btn-foto-recogida');
       const inputCamRecogida = document.getElementById('input-cam-recogida');
       const panelRutaEntrega = document.getElementById('panel-ruta-entrega');
@@ -262,6 +299,7 @@
       const btnEntrega = document.getElementById('btn-foto-entrega');
       const inputCamEntrega = document.getElementById('input-cam-entrega');
       const btnFinalizar = document.getElementById('btn-finalizar');
+      const panelKmNotas = document.getElementById('panel-km-notas');
 
       let recogidaDesbloqueada = false;
       let entregaDesbloqueada = false;
@@ -283,26 +321,26 @@
         btnRecogida.classList.remove('bg-slate-800', 'border-slate-600');
         btnRecogida.classList.add('bg-emerald-700', 'border-emerald-500');
 
-        // Desbloquear panel de ruta y segundo cerrojo
+        // Desbloquear paneles siguientes
         panelRutaEntrega.classList.remove('opacity-40', 'pointer-events-none');
         panelEntrega.classList.remove('opacity-40', 'pointer-events-none');
+        panelKmNotas.classList.remove('opacity-40', 'pointer-events-none');
 
         actualizarEstadoParte(expediente, 'En plataforma');
       }
 
       if (btnRecogida) {
-        btnRecogida.addEventListener('click', (e) => {
-          if (!recogidaDesbloqueada) {
-            if (inputCamRecogida) inputCamRecogida.click();
-            // Respaldo de desbloqueo si el móvil bloquea el evento de cámara
-            setTimeout(() => { desbloquearRecogida(); }, 1200);
-          }
+        btnRecogida.addEventListener('click', () => {
+          if (inputCamRecogida) inputCamRecogida.click();
         });
       }
-
+      
       if (inputCamRecogida) {
+        // Al seleccionar la foto se desbloquea al instante
         inputCamRecogida.addEventListener('change', () => {
-          desbloquearRecogida();
+          if (inputCamRecogida.files && inputCamRecogida.files.length > 0) {
+            desbloquearRecogida();
+          }
         });
       }
 
@@ -335,20 +373,25 @@
 
       if (btnEntrega) {
         btnEntrega.addEventListener('click', () => {
-          if (!entregaDesbloqueada) {
-            if (inputCamEntrega) inputCamEntrega.click();
-            setTimeout(() => { desbloquearEntrega(); }, 1200);
-          }
+          if (inputCamEntrega) inputCamEntrega.click();
         });
       }
 
       if (inputCamEntrega) {
         inputCamEntrega.addEventListener('change', () => {
-          desbloquearEntrega();
+          if (inputCamEntrega.files && inputCamEntrega.files.length > 0) {
+            desbloquearEntrega();
+          }
         });
       }
 
-      // 3. Envío directo a Google Sheets
+      // Parche extra para móviles que duermen la app al abrir la cámara
+      window.addEventListener('focus', () => {
+        if (inputCamRecogida && inputCamRecogida.files && inputCamRecogida.files.length > 0) desbloquearRecogida();
+        if (inputCamEntrega && inputCamEntrega.files && inputCamEntrega.files.length > 0) desbloquearEntrega();
+      });
+
+      // 3. Envío directo a Google Sheets con Notas y Kilómetros
       if (btnFinalizar) {
         btnFinalizar.addEventListener('click', () => {
           if (btnFinalizar.disabled || btnFinalizar.classList.contains('pointer-events-none')) return;
@@ -360,6 +403,9 @@
 
           const ahora = new Date();
           const fechaHoraActual = ahora.toLocaleDateString('es-ES') + ' ' + ahora.toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' });
+
+          const kmFinal = document.getElementById('input-km').value;
+          const obsFinal = document.getElementById('input-notas').value;
 
           const datosServicio = {
             fechaHora: fechaHoraActual,
@@ -373,7 +419,9 @@
             contacto: contacto,
             telefono: telRaw,
             recogida: `${dirRec} (${pobRec})`,
-            entrega: `${dirEnt} (${pobEnt})`
+            entrega: `${dirEnt} (${pobEnt})`,
+            kilometros: kmFinal,
+            observacionesBase: obsFinal
           };
 
           fetch(SCRIPT_URL, {
@@ -386,6 +434,10 @@
             btnFinalizar.classList.remove('bg-amber-600');
             btnFinalizar.classList.add('bg-slate-900', 'border-2', 'border-emerald-500', 'text-emerald-400');
             btnFinalizar.innerHTML = '<i class="fa-solid fa-check-double text-emerald-400 mr-2"></i><span>SERVICIO GUARDADO CON ÉXITO ✓</span>';
+            
+            // Ocultar caja de notas para evitar dobles envíos
+            panelKmNotas.classList.add('opacity-40', 'pointer-events-none');
+            
             actualizarEstadoParte(expediente, 'Finalizado');
           })
           .catch(() => {
