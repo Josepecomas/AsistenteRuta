@@ -57,11 +57,14 @@
       </div>
     </section>
 
-    <!-- CONTACTO CLIENTE -->
+   <!-- CONTACTO CLIENTE -->
     <section class="bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-3 shadow-lg">
-      <div class="flex justify-between items-baseline">
+      <div class="flex justify-between items-center gap-2">
         <span class="text-xs font-semibold text-slate-400 uppercase">Contacto</span>
-        <span id="val-contacto" class="text-base font-bold text-slate-200">Conductor</span>
+        <div class="flex items-center space-x-1.5">
+          <i class="fa-solid fa-pen text-[11px] text-slate-500"></i>
+          <input id="val-contacto" type="text" value="Conductor" class="bg-slate-950/70 border border-slate-700/80 focus:border-emerald-500 rounded-lg px-2.5 py-1 text-right text-base font-bold text-slate-200 focus:outline-none w-44">
+        </div>
       </div>
       <div class="grid grid-cols-2 gap-3 pt-1">
         <a id="btn-llamar" href="#" class="bg-emerald-600 active:bg-emerald-700 text-white font-bold py-3.5 px-3 rounded-xl flex items-center justify-center space-x-2 text-base shadow-md transition-all">
@@ -208,7 +211,20 @@
       const cliente = (params.get('cliente') || 'ASISTENCIA').trim();
       const averia = (params.get('averia') || 'Asistencia general').trim();
       const notas = (params.get('notas') || params.get('obs') || '').trim();
-      const contacto = (params.get('contacto') || params.get('aseg') || 'Conductor').trim();
+
+      // Función para poner bonito el nombre (Ej: "JOSE ANTONIO" -> "Jose Antonio")
+      function formatearNombre(texto) {
+        if (!texto) return 'Conductor';
+        return texto
+          .toLowerCase()
+          .split(' ')
+          .filter(Boolean)
+          .map(palabra => palabra.charAt(0).toUpperCase() + palabra.slice(1))
+          .join(' ');
+      }
+
+      const contactoRaw = (params.get('nombre') || params.get('contacto') || params.get('aseg') || '').trim();
+      const contacto = formatearNombre(contactoRaw);
       const poliza = (params.get('poliza') || '---').trim();
       const dirRec = (params.get('dir_rec') || params.get('rec_nom') || 'Punto de recogida').trim();
       const pobRec = (params.get('pob_rec') || '').trim();
@@ -227,7 +243,10 @@
         document.getElementById('val-matricula').innerText = matricula;
         document.getElementById('val-averia').innerText = averia;
         document.getElementById('val-notas').innerText = notas;
-        document.getElementById('val-contacto').innerText = contacto;
+
+        const inputContacto = document.getElementById('val-contacto');
+        inputContacto.value = contacto;
+
         document.getElementById('val-dir-rec').innerText = dirRec;
         document.getElementById('val-pob-rec').innerText = pobRec;
         document.getElementById('val-dir-ent').innerText = dirEnt;
@@ -238,12 +257,21 @@
           document.getElementById('input-km').value = kmUrl;
         }
 
-        // LIMPIEZA INTELIGENTE DE TELÉFONO (Evita números duplicados)
+        // LIMPIEZA INTELIGENTE DE TELÉFONO Y ACTUALIZACIÓN EN VIVO DE WHATSAPP
         const btnLlamar = document.getElementById('btn-llamar');
         const btnWhatsapp = document.getElementById('btn-whatsapp');
+        let telLlamada = "";
+
+        function actualizarEnlaceWhatsapp() {
+          if (telLlamada.length < 9) return;
+          const nombreActual = inputContacto.value.trim() || 'Conductor';
+          const textoWa = encodeURIComponent(`Hola ${nombreActual}, soy de la grúa. Llego a la dirección en unos minutos.`);
+          btnWhatsapp.href = `https://wa.me/34${telLlamada}?text=${textoWa}`;
+        }
+
+        inputContacto.addEventListener('input', actualizarEnlaceWhatsapp);
 
         if (telRaw) {
-          let telLlamada = "";
           // Buscar el primer móvil o fijo de España válido (9 dígitos que empiezan por 6, 7 o 9)
           const matchTelefono = telRaw.match(/[679]\d{8}/); 
           if (matchTelefono) {
@@ -256,9 +284,7 @@
           if (telLlamada.length >= 9) {
             btnLlamar.href = 'tel:+34' + telLlamada;
             document.getElementById('txt-btn-llamar').innerText = 'Llamar';
-            
-            const textoWa = encodeURIComponent(`Hola ${contacto}, soy de la grúa. Llego a la dirección en unos minutos.`);
-            btnWhatsapp.href = `https://wa.me/34${telLlamada}?text=${textoWa}`;
+            actualizarEnlaceWhatsapp();
           } else {
             btnLlamar.href = 'tel:' + telRaw; // Fallback
           }
@@ -267,7 +293,6 @@
           document.getElementById('txt-btn-llamar').innerText = 'Sin tel.';
           btnWhatsapp.classList.add('opacity-40', 'pointer-events-none');
         }
-
         // Navegación GPS
         const queryRec = coordsRec ? coordsRec : `${dirRec}, ${pobRec}`;
         document.getElementById('btn-maps-rec').href = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(queryRec)}`;
