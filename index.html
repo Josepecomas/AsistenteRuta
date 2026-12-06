@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <!-- Forzar a Chrome a no usar caché antigua (Evitar el fallo del coche anterior) -->
+  <!-- Forzar a Chrome a no usar caché antigua -->
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
   <meta http-equiv="Pragma" content="no-cache">
   <meta http-equiv="Expires" content="0">
@@ -21,27 +21,45 @@
 <body class="bg-slate-950 text-slate-100 font-sans min-h-screen pb-16 select-none">
 
   <!-- CABECERA DINÁMICA -->
-  <header id="header-banner" class="bg-slate-900 border-b border-slate-800 px-4 py-3 sticky top-0 z-40 flex items-center justify-between transition-colors duration-500 shadow-md">
-    <div class="flex items-center space-x-2">
-      <span class="inline-block w-3 h-3 bg-emerald-500 rounded-full animate-pulse"></span>
-      <span id="header-title" class="font-black tracking-wider text-xs sm:text-sm uppercase text-slate-300">SERVICIO ACTIVO</span>
+  <header id="header-banner" class="bg-slate-900 border-b border-slate-800 px-3 py-3 sticky top-0 z-40 flex items-center justify-between transition-colors duration-500 shadow-md">
+    <div class="flex items-center space-x-2 min-w-0">
+      <span class="inline-block w-3 h-3 bg-emerald-500 rounded-full animate-pulse shrink-0"></span>
+      <span id="header-title" class="font-black tracking-wider text-xs sm:text-sm uppercase text-slate-300 truncate">SERVICIO ACTIVO</span>
     </div>
-    <div class="flex items-center space-x-3">
-      <button id="btn-abrir-historial" type="button" class="bg-slate-800 hover:bg-slate-700 text-amber-400 border border-slate-700 px-2.5 py-1 rounded-lg text-xs font-bold flex items-center space-x-1 shadow">
+    <div class="flex items-center space-x-1.5 shrink-0">
+      <button id="btn-abrir-ayuda" type="button" title="Guía rápida" class="bg-slate-800 hover:bg-slate-700 text-sky-400 border border-slate-700 w-8 h-8 rounded-lg text-xs font-bold flex items-center justify-center shadow">
+        <i class="fa-solid fa-circle-question"></i>
+      </button>
+      <button id="btn-abrir-config" type="button" title="Configurar Nube (Drive/Sheets)" class="bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 w-8 h-8 rounded-lg text-xs font-bold flex items-center justify-center shadow relative">
+        <i class="fa-solid fa-gear"></i>
+        <span id="dot-nube" class="w-2 h-2 rounded-full bg-rose-500 absolute -top-0.5 -right-0.5"></span>
+      </button>
+      <button id="btn-abrir-historial" type="button" class="bg-slate-800 hover:bg-slate-700 text-amber-400 border border-slate-700 px-2.5 py-1.5 rounded-lg text-xs font-bold flex items-center space-x-1 shadow">
         <i class="fa-solid fa-list-check"></i>
         <span id="badge-contador-semana">Partes (0)</span>
       </button>
-      <div class="text-right">
-        <span id="val-exp" class="text-sm sm:text-base text-slate-400 font-mono block">EXP. ---</span>
-        <span id="val-poliza" class="text-xs text-amber-500 font-mono block">PÓLIZA: ---</span>
-      </div>
     </div>
   </header>
 
   <main class="max-w-md mx-auto p-4 space-y-4">
 
+    <!-- AVISO SI NO HAY NUBE CONFIGURADA -->
+    <div id="banner-sin-nube" class="hidden bg-amber-950/70 border border-amber-600/60 rounded-2xl p-3.5 text-xs text-amber-200 flex items-center justify-between gap-3">
+      <div class="flex items-start space-x-2.5">
+        <i class="fa-solid fa-cloud-arrow-up text-amber-400 text-base mt-0.5"></i>
+        <span><b>Modo Local:</b> Configura tu enlace de Google Drive/Sheets en <b>⚙️</b> para subir fotos a la nube.</span>
+      </div>
+      <button id="btn-banner-config" type="button" class="bg-amber-500 text-slate-950 font-black px-3 py-1.5 rounded-lg shrink-0 uppercase">
+        Configurar
+      </button>
+    </div>
+
     <!-- TARJETA VEHÍCULO Y AVERÍA -->
     <section class="bg-slate-900 border-2 border-slate-700 rounded-2xl p-4 shadow-xl">
+      <div class="flex justify-between items-center text-xs font-mono text-slate-400 pb-2 mb-2 border-b border-slate-800">
+        <span id="val-exp" class="font-bold text-slate-300">EXP. ---</span>
+        <span id="val-poliza" class="text-amber-500">PÓLIZA: ---</span>
+      </div>
       <div class="flex justify-between items-start">
         <div class="pr-2">
           <span id="val-cliente" class="text-[11px] font-bold text-amber-400 uppercase tracking-widest block">CLIENTE/COMPAÑÍA</span>
@@ -57,7 +75,7 @@
       </div>
     </section>
 
-   <!-- CONTACTO CLIENTE -->
+    <!-- CONTACTO CLIENTE -->
     <section class="bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-3 shadow-lg">
       <div class="flex justify-between items-center gap-2">
         <span class="text-xs font-semibold text-slate-400 uppercase">Contacto</span>
@@ -71,10 +89,17 @@
           <i class="fa-solid fa-phone text-lg"></i>
           <span id="txt-btn-llamar">Llamar</span>
         </a>
-        <a id="btn-whatsapp" href="#" target="_blank" class="bg-emerald-500 active:bg-emerald-600 text-slate-950 font-black py-3.5 px-3 rounded-xl flex items-center justify-center space-x-2 text-base shadow-md transition-all">
-          <i class="fa-brands fa-whatsapp text-xl"></i>
-          <span>Aviso 15 min</span>
-        </a>
+        <div class="flex rounded-xl overflow-hidden shadow-md">
+          <select id="select-tiempo-wa" aria-label="Tiempo estimado" class="bg-emerald-600 text-slate-950 font-black text-xs px-2 border-r border-emerald-700/40 focus:outline-none cursor-pointer">
+            <option value="15 minutos" selected>15'</option>
+            <option value="20 minutos">20'</option>
+            <option value="unos minutos">En unos min</option>
+          </select>
+          <a id="btn-whatsapp" href="#" target="_blank" class="flex-1 bg-emerald-500 active:bg-emerald-600 text-slate-950 font-black py-3.5 px-2 flex items-center justify-center space-x-1.5 text-sm transition-all">
+            <i class="fa-brands fa-whatsapp text-xl"></i>
+            <span>Avisar</span>
+          </a>
+        </div>
       </div>
     </section>
 
@@ -98,14 +123,21 @@
     <section class="bg-slate-900/90 border-2 border-dashed border-amber-500/50 rounded-2xl p-4 space-y-4">
       
       <!-- Paso 1: Foto Recogida -->
-      <div class="text-center">
-        <span class="inline-block bg-amber-500/10 text-amber-400 text-xs font-extrabold uppercase px-2.5 py-0.5 rounded-full border border-amber-500/30 mb-2">
+      <div class="text-center space-y-2">
+        <span class="inline-block bg-amber-500/10 text-amber-400 text-xs font-extrabold uppercase px-2.5 py-0.5 rounded-full border border-amber-500/30">
           1. Cerrojo Recogida
         </span>
         <input type="file" id="input-cam-recogida" accept="image/*" capture="environment" class="hidden">
         <button id="btn-foto-recogida" type="button" class="w-full bg-slate-800 active:bg-slate-700 border border-slate-600 text-white font-bold py-3.5 rounded-xl flex items-center justify-center space-x-2 transition-all">
           <i class="fa-solid fa-camera text-slate-300"></i>
           <span id="txt-btn-recogida">Foto coche cargado</span>
+        </button>
+
+        <!-- Botón opcional para fotos extra de daños previos -->
+        <input type="file" id="input-cam-extras" accept="image/*" capture="environment" multiple class="hidden">
+        <button id="btn-fotos-extras" type="button" class="w-full bg-slate-950/80 hover:bg-slate-800 border border-slate-700 text-slate-300 text-xs font-bold py-2.5 rounded-xl flex items-center justify-center space-x-2 transition-all">
+          <i class="fa-solid fa-images text-amber-400"></i>
+          <span id="txt-btn-extras">+ Añadir foto de daños / detalles (0)</span>
         </button>
       </div>
 
@@ -138,7 +170,7 @@
       </div>
     </section>
 
-    <!-- KILÓMETROS Y OBSERVACIONES (Se activa al cargar el coche) -->
+    <!-- KILÓMETROS Y OBSERVACIONES -->
     <section id="panel-km-notas" class="opacity-40 transition-opacity duration-300 pointer-events-none bg-slate-900 border border-slate-700 rounded-2xl p-4 shadow-lg mb-4 mt-2">
       <div class="space-y-3">
         <div>
@@ -162,6 +194,25 @@
       <i class="fa-solid fa-lock"></i>
       <span id="txt-btn-finalizar">Bloqueado</span>
     </button>
+
+    <!-- TARJETA RESULTADO CON ENLACE PÚBLICO A FOTOS -->
+    <section id="panel-enlace-fotos" class="hidden bg-emerald-950/60 border-2 border-emerald-500 rounded-2xl p-4 space-y-3 shadow-xl">
+      <div class="flex items-center space-x-2 text-emerald-400 font-black text-sm uppercase">
+        <i class="fa-solid fa-folder-open text-lg"></i>
+        <span>Carpeta pública de fotos lista</span>
+      </div>
+      <p class="text-xs text-slate-300">Enlace guardado en Google Sheets y listo para compartir con oficina, taller o cliente:</p>
+      <div class="grid grid-cols-2 gap-2">
+        <a id="link-abrir-drive" href="#" target="_blank" class="bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-2.5 px-3 rounded-xl text-xs flex items-center justify-center space-x-1.5 shadow">
+          <i class="fa-solid fa-up-right-from-square"></i>
+          <span>Ver Fotos</span>
+        </a>
+        <button id="btn-copiar-link-fotos" type="button" class="bg-slate-800 hover:bg-slate-700 text-emerald-300 border border-emerald-600/50 font-bold py-2.5 px-3 rounded-xl text-xs flex items-center justify-center space-x-1.5 shadow">
+          <i class="fa-solid fa-link"></i>
+          <span>Copiar Enlace</span>
+        </button>
+      </div>
+    </section>
 
   </main>
 
@@ -196,12 +247,108 @@
     </div>
   </div>
 
+  <!-- MODAL CONFIGURACIÓN NUBE (APPS SCRIPT) -->
+  <div id="modal-config" class="fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm hidden items-center justify-center p-4">
+    <div class="bg-slate-900 border border-slate-700 w-full max-w-md rounded-2xl p-5 space-y-4 shadow-2xl">
+      <div class="flex justify-between items-center border-b border-slate-800 pb-3">
+        <h3 class="font-black text-white text-base flex items-center space-x-2">
+          <i class="fa-solid fa-cloud text-emerald-400"></i>
+          <span>Conexión Google Drive y Sheets</span>
+        </h3>
+        <button id="btn-cerrar-config" class="text-slate-400 hover:text-white text-xl">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <p class="text-xs text-slate-300 leading-relaxed">
+        Pega aquí la URL de tu aplicación web de <b>Google Apps Script</b>. Se guarda solo en este teléfono para que tus partes y fotos vayan únicamente a tu Drive y tu hoja de cálculo.
+      </p>
+      <div>
+        <label for="input-script-url" class="block text-xs font-bold text-slate-400 uppercase mb-1">URL del Script (termina en /exec)</label>
+        <input type="url" id="input-script-url" placeholder="https://script.google.com/macros/s/.../exec" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-xs text-white focus:outline-none focus:border-emerald-500">
+      </div>
+      <div class="flex justify-end space-x-2 pt-2">
+        <button id="btn-guardar-config" type="button" class="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-black py-3 rounded-xl text-sm shadow">
+          Guardar Conexión
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL GUÍA RÁPIDA (PARA COMPAÑEROS) -->
+  <div id="modal-ayuda" class="fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm hidden items-center justify-center p-4">
+    <div class="bg-slate-900 border border-slate-700 w-full max-w-md rounded-2xl p-5 space-y-4 shadow-2xl max-h-[85vh] overflow-y-auto">
+      <div class="flex justify-between items-center border-b border-slate-800 pb-3">
+        <h3 class="font-black text-white text-base flex items-center space-x-2">
+          <i class="fa-solid fa-truck-pickup text-sky-400"></i>
+          <span>Cómo usar Asistente de Ruta</span>
+        </h3>
+        <button id="btn-cerrar-ayuda" class="text-slate-400 hover:text-white text-xl">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <ol class="space-y-3 text-xs text-slate-300 list-decimal pl-4 leading-relaxed">
+        <li><b>Abre el enlace del parte:</b> Al pulsar el enlace del servicio, se rellenan solos matrícula, coche, avería, teléfono y direcciones.</li>
+        <li><b>Llama o avisa por WhatsApp:</b> Elige si llegas en <i>15'</i>, <i>20'</i> o <i>En unos min</i> y pulsa <i>Avisar</i> para mandar el WhatsApp sin guardar el número.</li>
+        <li><b>1. Cerrojo Recogida:</b> Al cargar el coche, haz la foto de recogida (y fotos extra si tiene golpes previos). Se desbloquea la ruta al taller.</li>
+        <li><b>2. Cerrojo Descarga:</b> Al dejar el coche en destino, haz la foto de entrega y revisa los kilómetros.</li>
+        <li><b>Finalizar Servicio:</b> Pulsa el botón verde. Las fotos se comprimen solas, se suben a Google Drive con enlace público y el parte queda apuntado en Google Sheets.</li>
+      </ol>
+      <button id="btn-entendido-ayuda" type="button" class="w-full bg-sky-600 hover:bg-sky-500 text-white font-bold py-2.5 rounded-xl text-xs">
+        Entendido
+      </button>
+    </div>
+  </div>
+
   <script>
     document.addEventListener('DOMContentLoaded', () => {
       const STORAGE_KEY = 'asistente_ruta_partes_semana';
-      const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxUURn-YFf_9Q_jezEFhcjXniveTWT-pcU8aUpKTzEnln4PKlfaEd2v-292wkJGzjrU/exec";
+      const STORAGE_SCRIPT_KEY = 'asistente_ruta_script_url';
 
-      // 1. Lectura compatible de parámetros (Incluyendo KM)
+      function obtenerScriptUrl() {
+        return (localStorage.getItem(STORAGE_SCRIPT_KEY) || '').trim();
+      }
+
+      // Almacén en memoria de fotos comprimidas listas para subir
+      const fotosCapturadas = {
+        recogida: null,
+        entrega: null,
+        extras: []
+      };
+
+      // Compresor automático de fotos en el móvil (máx 1280px, calidad 0.72 -> ~250KB)
+      function comprimirImagen(file, etiquetaNombre) {
+        return new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onload = (ev) => {
+            const img = new Image();
+            img.onload = () => {
+              const MAX_LADO = 1280;
+              let w = img.width;
+              let h = img.height;
+              if (w > h && w > MAX_LADO) {
+                h = Math.round((h * MAX_LADO) / w);
+                w = MAX_LADO;
+              } else if (h >= w && h > MAX_LADO) {
+                w = Math.round((w * MAX_LADO) / h);
+                h = MAX_LADO;
+              }
+              const canvas = document.createElement('canvas');
+              canvas.width = w;
+              canvas.height = h;
+              const ctx = canvas.getContext('2d');
+              ctx.drawImage(img, 0, 0, w, h);
+              const base64Comprimido = canvas.toDataURL('image/jpeg', 0.72);
+              resolve({ nombre: etiquetaNombre, base64: base64Comprimido });
+            };
+            img.onerror = reject;
+            img.src = ev.target.result;
+          };
+          reader.onerror = reject;
+          reader.readAsDataURL(file);
+        });
+      }
+
+      // 1. Lectura de parámetros de URL
       const params = new URLSearchParams(window.location.search);
       const expediente = (params.get('exp') || '---').trim();
       const matricula = (params.get('matricula') || params.get('mat') || '---').trim().toUpperCase();
@@ -212,7 +359,6 @@
       const averia = (params.get('averia') || 'Asistencia general').trim();
       const notas = (params.get('notas') || params.get('obs') || '').trim();
 
-      // Función para poner bonito el nombre (Ej: "JOSE ANTONIO" -> "Jose Antonio")
       function formatearNombre(texto) {
         if (!texto) return 'Conductor';
         return texto
@@ -235,6 +381,8 @@
       const telRaw = (params.get('tel') || '').trim();
       const kmUrl = (params.get('km') || '').trim();
 
+      let telLimpio9 = '';
+
       if (params.toString() !== "") {
         document.getElementById('val-exp').innerText = 'EXP. ' + expediente;
         document.getElementById('val-poliza').innerText = 'PÓLIZA: ' + poliza;
@@ -252,47 +400,44 @@
         document.getElementById('val-dir-ent').innerText = dirEnt;
         document.getElementById('val-pob-ent').innerText = pobEnt;
         
-        // Poner los KM automáticamente si vienen en el enlace
         if (kmUrl) {
           document.getElementById('input-km').value = kmUrl;
         }
 
-        // LIMPIEZA INTELIGENTE DE TELÉFONO Y ACTUALIZACIÓN EN VIVO DE WHATSAPP
+        // Limpieza inteligente de teléfono (9 cifras sin +34) y selector de tiempo WhatsApp
         const btnLlamar = document.getElementById('btn-llamar');
         const btnWhatsapp = document.getElementById('btn-whatsapp');
-        let telLlamada = "";
+        const selectTiempoWa = document.getElementById('select-tiempo-wa');
 
         function actualizarEnlaceWhatsapp() {
-          if (telLlamada.length < 9) return;
+          if (telLimpio9.length < 9) return;
           const nombreActual = inputContacto.value.trim() || 'Conductor';
-          const textoWa = encodeURIComponent(`Hola ${nombreActual}, soy de la grúa. Llego a la dirección en unos minutos.`);
-          btnWhatsapp.href = `https://wa.me/34${telLlamada}?text=${textoWa}`;
+          const tiempoElegido = selectTiempoWa ? selectTiempoWa.value : '15 minutos';
+          const textoWa = encodeURIComponent(`Hola ${nombreActual}, soy de la grúa. Llego a la dirección en unos ${tiempoElegido}.`);
+          btnWhatsapp.href = `https://wa.me/34${telLimpio9}?text=${textoWa}`;
         }
 
         inputContacto.addEventListener('input', actualizarEnlaceWhatsapp);
+        if (selectTiempoWa) selectTiempoWa.addEventListener('change', actualizarEnlaceWhatsapp);
 
         if (telRaw) {
-          // Buscar el primer móvil o fijo de España válido (9 dígitos que empiezan por 6, 7 o 9)
-          const matchTelefono = telRaw.match(/[679]\d{8}/); 
-          if (matchTelefono) {
-            telLlamada = matchTelefono[0];
-          } else {
-            // Si tiene un formato rarísimo, limpiar todo y coger los últimos 9 dígitos
-            telLlamada = telRaw.replace(/\D/g, '').slice(-9); 
-          }
+          const matchTelefono = telRaw.match(/[679]\d{8}/);
+          telLimpio9 = matchTelefono ? matchTelefono[0] : telRaw.replace(/\D/g, '').slice(-9);
 
-          if (telLlamada.length >= 9) {
-            btnLlamar.href = 'tel:+34' + telLlamada;
-            document.getElementById('txt-btn-llamar').innerText = 'Llamar';
+          if (telLimpio9.length >= 9) {
+            btnLlamar.href = 'tel:+34' + telLimpio9;
+            document.getElementById('txt-btn-llamar').innerText = telLimpio9;
             actualizarEnlaceWhatsapp();
           } else {
-            btnLlamar.href = 'tel:' + telRaw; // Fallback
+            btnLlamar.href = 'tel:' + telRaw;
           }
         } else {
           btnLlamar.classList.add('opacity-40', 'pointer-events-none');
           document.getElementById('txt-btn-llamar').innerText = 'Sin tel.';
           btnWhatsapp.classList.add('opacity-40', 'pointer-events-none');
+          if (selectTiempoWa) selectTiempoWa.classList.add('opacity-40', 'pointer-events-none');
         }
+
         // Navegación GPS
         const queryRec = coordsRec ? coordsRec : `${dirRec}, ${pobRec}`;
         document.getElementById('btn-maps-rec').href = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(queryRec)}`;
@@ -310,15 +455,18 @@
             recogida: `${dirRec} (${pobRec})`,
             entrega: `${dirEnt} (${pobEnt})`,
             estado: 'Pendiente',
+            fotosUrl: '',
             fecha: new Date().toLocaleDateString('es-ES'),
             hora: new Date().toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' })
           });
         }
       }
 
-      // 2. Control de Cerrojos y Cámara (Sin bloqueos de setTimeout)
+      // 2. Control de Cerrojos, Cámara y Compresión
       const btnRecogida = document.getElementById('btn-foto-recogida');
       const inputCamRecogida = document.getElementById('input-cam-recogida');
+      const btnExtras = document.getElementById('btn-fotos-extras');
+      const inputCamExtras = document.getElementById('input-cam-extras');
       const panelRutaEntrega = document.getElementById('panel-ruta-entrega');
       const panelEntrega = document.getElementById('panel-entrega');
       const btnEntrega = document.getElementById('btn-foto-entrega');
@@ -346,7 +494,6 @@
         btnRecogida.classList.remove('bg-slate-800', 'border-slate-600');
         btnRecogida.classList.add('bg-emerald-700', 'border-emerald-500');
 
-        // Desbloquear paneles siguientes
         panelRutaEntrega.classList.remove('opacity-40', 'pointer-events-none');
         panelEntrega.classList.remove('opacity-40', 'pointer-events-none');
         panelKmNotas.classList.remove('opacity-40', 'pointer-events-none');
@@ -354,20 +501,28 @@
         actualizarEstadoParte(expediente, 'En plataforma');
       }
 
-      if (btnRecogida) {
-        btnRecogida.addEventListener('click', () => {
-          if (inputCamRecogida) inputCamRecogida.click();
-        });
-      }
-      
-      if (inputCamRecogida) {
-        // Al seleccionar la foto se desbloquea al instante
-        inputCamRecogida.addEventListener('change', () => {
-          if (inputCamRecogida.files && inputCamRecogida.files.length > 0) {
-            desbloquearRecogida();
+      btnRecogida.addEventListener('click', () => inputCamRecogida.click());
+      inputCamRecogida.addEventListener('change', async () => {
+        if (inputCamRecogida.files && inputCamRecogida.files.length > 0) {
+          document.getElementById('txt-btn-recogida').innerText = "Procesando foto...";
+          fotosCapturadas.recogida = await comprimirImagen(inputCamRecogida.files[0], '01_Recogida_' + matricula);
+          desbloquearRecogida();
+        }
+      });
+
+      // Fotos adicionales de daños
+      btnExtras.addEventListener('click', () => inputCamExtras.click());
+      inputCamExtras.addEventListener('change', async () => {
+        if (inputCamExtras.files && inputCamExtras.files.length > 0) {
+          document.getElementById('txt-btn-extras').innerText = "Procesando fotos...";
+          for (let i = 0; i < inputCamExtras.files.length; i++) {
+            const num = fotosCapturadas.extras.length + 1;
+            const comp = await comprimirImagen(inputCamExtras.files[i], `02_Detalle_${num}_${matricula}`);
+            fotosCapturadas.extras.push(comp);
           }
-        });
-      }
+          document.getElementById('txt-btn-extras').innerText = `+ Añadir foto de daños / detalles (${fotosCapturadas.extras.length})`;
+        }
+      });
 
       function desbloquearEntrega() {
         if (entregaDesbloqueada) return;
@@ -382,99 +537,181 @@
         header.classList.add('bg-emerald-950', 'border-emerald-700');
         document.getElementById('header-title').innerText = "ENTREGA EN DESTINO";
 
-        // Desbloquear botón final
         btnFinalizar.classList.remove('bg-emerald-600/30', 'text-white/40', 'cursor-not-allowed', 'pointer-events-none');
         btnFinalizar.classList.add('bg-emerald-600', 'text-white', 'cursor-pointer');
-        document.getElementById('txt-btn-finalizar').innerText = "FINALIZAR SERVICIO";
+        document.getElementById('txt-btn-finalizar').innerText = "FINALIZAR Y SUBIR FOTOS";
         
         const iconLock = btnFinalizar.querySelector('i');
         if (iconLock) {
           iconLock.classList.remove('fa-lock');
-          iconLock.classList.add('fa-check-double');
+          iconLock.classList.add('fa-cloud-arrow-up');
         }
 
         actualizarEstadoParte(expediente, 'Descargado');
       }
 
-      if (btnEntrega) {
-        btnEntrega.addEventListener('click', () => {
-          if (inputCamEntrega) inputCamEntrega.click();
-        });
-      }
-
-      if (inputCamEntrega) {
-        inputCamEntrega.addEventListener('change', () => {
-          if (inputCamEntrega.files && inputCamEntrega.files.length > 0) {
-            desbloquearEntrega();
-          }
-        });
-      }
-
-      // Parche extra para móviles que duermen la app al abrir la cámara
-      window.addEventListener('focus', () => {
-        if (inputCamRecogida && inputCamRecogida.files && inputCamRecogida.files.length > 0) desbloquearRecogida();
-        if (inputCamEntrega && inputCamEntrega.files && inputCamEntrega.files.length > 0) desbloquearEntrega();
+      btnEntrega.addEventListener('click', () => inputCamEntrega.click());
+      inputCamEntrega.addEventListener('change', async () => {
+        if (inputCamEntrega.files && inputCamEntrega.files.length > 0) {
+          document.getElementById('txt-btn-entrega').innerText = "Procesando foto...";
+          fotosCapturadas.entrega = await comprimirImagen(inputCamEntrega.files[0], '03_Entrega_' + matricula);
+          desbloquearEntrega();
+        }
       });
 
-      // 3. Envío directo a Google Sheets con Notas y Kilómetros
-      if (btnFinalizar) {
-        btnFinalizar.addEventListener('click', () => {
-          if (btnFinalizar.disabled || btnFinalizar.classList.contains('pointer-events-none')) return;
+      // 3. Envío a Google Drive + Google Sheets
+      btnFinalizar.addEventListener('click', async () => {
+        if (btnFinalizar.disabled || btnFinalizar.classList.contains('pointer-events-none')) return;
 
-          btnFinalizar.disabled = true;
-          btnFinalizar.classList.remove('bg-emerald-600', 'cursor-pointer');
-          btnFinalizar.classList.add('bg-amber-600', 'cursor-not-allowed', 'opacity-90');
-          btnFinalizar.innerHTML = '<i class="fa-solid fa-spinner fa-spin mr-2"></i><span>GUARDANDO EN GOOGLE SHEETS...</span>';
+        const scriptUrl = obtenerScriptUrl();
+        const ahora = new Date();
+        const fechaStr = ahora.toLocaleDateString('es-ES');
+        const horaStr = ahora.toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' });
+        const kmFinal = document.getElementById('input-km').value;
+        const obsFinal = document.getElementById('input-notas').value;
 
-          const ahora = new Date();
-          const fechaHoraActual = ahora.toLocaleDateString('es-ES') + ' ' + ahora.toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' });
+        // Si el usuario no ha configurado nube, guarda en local sin fallar
+        if (!scriptUrl) {
+          actualizarEstadoParte(expediente, 'Finalizado (Local)');
+          btnFinalizar.classList.remove('bg-emerald-600');
+          btnFinalizar.classList.add('bg-slate-900', 'border-2', 'border-emerald-500', 'text-emerald-400');
+          btnFinalizar.innerHTML = '<i class="fa-solid fa-check-double mr-2"></i><span>GUARDADO EN MÓVIL (SIN NUBE) ✓</span>';
+          panelKmNotas.classList.add('opacity-40', 'pointer-events-none');
+          return;
+        }
 
-          const kmFinal = document.getElementById('input-km').value;
-          const obsFinal = document.getElementById('input-notas').value;
+        btnFinalizar.disabled = true;
+        btnFinalizar.classList.remove('bg-emerald-600', 'cursor-pointer');
+        btnFinalizar.classList.add('bg-amber-600', 'cursor-not-allowed', 'opacity-90');
+        btnFinalizar.innerHTML = '<i class="fa-solid fa-spinner fa-spin mr-2"></i><span>SUBIENDO FOTOS A DRIVE...</span>';
 
-          const datosServicio = {
-            fechaHora: fechaHoraActual,
-            expediente: expediente,
-            poliza: poliza,
-            cliente: cliente,
-            vehiculo: coche,
-            matricula: matricula,
-            averia: averia,
-            notas: notas,
-            contacto: contacto,
-            telefono: telRaw,
-            recogida: `${dirRec} (${pobRec})`,
-            entrega: `${dirEnt} (${pobEnt})`,
-            kilometros: kmFinal,
-            observacionesBase: obsFinal
-          };
+        const listaFotosEnvio = [];
+        if (fotosCapturadas.recogida) listaFotosEnvio.push(fotosCapturadas.recogida);
+        if (fotosCapturadas.extras.length > 0) listaFotosEnvio.push(...fotosCapturadas.extras);
+        if (fotosCapturadas.entrega) listaFotosEnvio.push(fotosCapturadas.entrega);
 
-          fetch(SCRIPT_URL, {
+        const datosServicio = {
+          fecha: fechaStr,
+          hora: horaStr,
+          expediente: expediente,
+          poliza: poliza,
+          cliente: cliente,
+          vehiculo: coche,
+          matricula: matricula,
+          averia: averia,
+          notas: notas,
+          contacto: document.getElementById('val-contacto').value.trim() || contacto,
+          telefono: telLimpio9 || telRaw,
+          recogida: `${dirRec} (${pobRec})`,
+          entrega: `${dirEnt} (${pobEnt})`,
+          kilometros: kmFinal,
+          observacionesBase: obsFinal,
+          fotos: listaFotosEnvio
+        };
+
+        try {
+          const respuesta = await fetch(scriptUrl, {
             method: 'POST',
-            mode: 'no-cors',
-            headers: { 'Content-Type': 'application/json' },
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
             body: JSON.stringify(datosServicio)
-          })
-          .then(() => {
+          });
+
+          const resultado = await respuesta.json();
+
+          if (resultado.status === 'success') {
             btnFinalizar.classList.remove('bg-amber-600');
             btnFinalizar.classList.add('bg-slate-900', 'border-2', 'border-emerald-500', 'text-emerald-400');
-            btnFinalizar.innerHTML = '<i class="fa-solid fa-check-double text-emerald-400 mr-2"></i><span>SERVICIO GUARDADO CON ÉXITO ✓</span>';
-            
-            // Ocultar caja de notas para evitar dobles envíos
+            btnFinalizar.innerHTML = '<i class="fa-solid fa-check-double text-emerald-400 mr-2"></i><span>SERVICIO Y FOTOS GUARDADOS ✓</span>';
             panelKmNotas.classList.add('opacity-40', 'pointer-events-none');
-            
-            actualizarEstadoParte(expediente, 'Finalizado');
-          })
-          .catch(() => {
-            btnFinalizar.disabled = false;
-            btnFinalizar.classList.remove('bg-amber-600', 'cursor-not-allowed', 'opacity-90');
-            btnFinalizar.classList.add('bg-rose-600', 'cursor-pointer');
-            btnFinalizar.innerHTML = '<i class="fa-solid fa-triangle-exclamation mr-2"></i><span>REINTENTAR ENVÍO</span>';
-          });
-        });
+
+            actualizarEstadoParte(expediente, 'Finalizado', resultado.fotosUrl || '');
+
+            if (resultado.fotosUrl) {
+              const panelEnlace = document.getElementById('panel-enlace-fotos');
+              const linkDrive = document.getElementById('link-abrir-drive');
+              const btnCopiarLink = document.getElementById('btn-copiar-link-fotos');
+              linkDrive.href = resultado.fotosUrl;
+              panelEnlace.classList.remove('hidden');
+
+              btnCopiarLink.onclick = () => {
+                navigator.clipboard.writeText(resultado.fotosUrl).then(() => {
+                  btnCopiarLink.innerHTML = '<i class="fa-solid fa-check"></i><span>¡Enlace Copiado!</span>';
+                  setTimeout(() => {
+                    btnCopiarLink.innerHTML = '<i class="fa-solid fa-link"></i><span>Copiar Enlace</span>';
+                  }, 2500);
+                });
+              };
+            }
+          } else {
+            throw new Error(resultado.message || 'Error en Apps Script');
+          }
+        } catch (err) {
+          btnFinalizar.disabled = false;
+          btnFinalizar.classList.remove('bg-amber-600', 'cursor-not-allowed', 'opacity-90');
+          btnFinalizar.classList.add('bg-rose-600', 'cursor-pointer');
+          btnFinalizar.innerHTML = '<i class="fa-solid fa-triangle-exclamation mr-2"></i><span>REINTENTAR SUBIDA</span>';
+        }
+      });
+
+      // 4. Gestión de Configuración Nube y Ayuda
+      const modalConfig = document.getElementById('modal-config');
+      const inputScriptUrl = document.getElementById('input-script-url');
+      const dotNube = document.getElementById('dot-nube');
+      const bannerSinNube = document.getElementById('banner-sin-nube');
+
+      function refrescarEstadoNube() {
+        const url = obtenerScriptUrl();
+        if (url) {
+          dotNube.classList.remove('bg-rose-500');
+          dotNube.classList.add('bg-emerald-500');
+          bannerSinNube.classList.add('hidden');
+        } else {
+          dotNube.classList.remove('bg-emerald-500');
+          dotNube.classList.add('bg-rose-500');
+          bannerSinNube.classList.remove('hidden');
+        }
       }
 
-      // 4. Historial Local (localStorage)
+      function abrirModalConfig() {
+        inputScriptUrl.value = obtenerScriptUrl();
+        modalConfig.classList.remove('hidden');
+        modalConfig.classList.add('flex');
+      }
+
+      document.getElementById('btn-abrir-config').addEventListener('click', abrirModalConfig);
+      document.getElementById('btn-banner-config').addEventListener('click', abrirModalConfig);
+      document.getElementById('btn-cerrar-config').addEventListener('click', () => {
+        modalConfig.classList.add('hidden');
+        modalConfig.classList.remove('flex');
+      });
+
+      document.getElementById('btn-guardar-config').addEventListener('click', () => {
+        const val = inputScriptUrl.value.trim();
+        if (val) {
+          localStorage.setItem(STORAGE_SCRIPT_KEY, val);
+        } else {
+          localStorage.removeItem(STORAGE_SCRIPT_KEY);
+        }
+        refrescarEstadoNube();
+        modalConfig.classList.add('hidden');
+        modalConfig.classList.remove('flex');
+      });
+
+      const modalAyuda = document.getElementById('modal-ayuda');
+      document.getElementById('btn-abrir-ayuda').addEventListener('click', () => {
+        modalAyuda.classList.remove('hidden');
+        modalAyuda.classList.add('flex');
+      });
+      ['btn-cerrar-ayuda', 'btn-entendido-ayuda'].forEach(id => {
+        document.getElementById(id).addEventListener('click', () => {
+          modalAyuda.classList.add('hidden');
+          modalAyuda.classList.remove('flex');
+        });
+      });
+
+      refrescarEstadoNube();
+
+      // 5. Historial Local (localStorage)
       function obtenerHistorial() {
         try {
           return JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
@@ -496,12 +733,13 @@
         actualizarContadorBadge();
       }
 
-      function actualizarEstadoParte(numExp, estado) {
+      function actualizarEstadoParte(numExp, estado, fotosUrl = '') {
         if (!numExp || numExp === '---') return;
         let lista = obtenerHistorial();
         const index = lista.findIndex(p => p.expediente === numExp);
         if (index >= 0) {
           lista[index].estado = estado;
+          if (fotosUrl) lista[index].fotosUrl = fotosUrl;
           localStorage.setItem(STORAGE_KEY, JSON.stringify(lista));
           actualizarContadorBadge();
         }
@@ -513,10 +751,7 @@
         if (badge) badge.innerText = `Partes (${lista.length})`;
       }
 
-      // 5. Modal Historial
       const modalHistorial = document.getElementById('modal-historial');
-      const btnAbrirHistorial = document.getElementById('btn-abrir-historial');
-      const btnCerrarHistorial = document.getElementById('btn-cerrar-historial');
       const listaContenedor = document.getElementById('lista-partes-historial');
       const subtituloContador = document.getElementById('subtitulo-contador');
 
@@ -531,7 +766,11 @@
         }
 
         lista.forEach(p => {
-          const colorEstado = p.estado === 'Finalizado' ? 'text-emerald-400 bg-emerald-950/60 border-emerald-800' : 'text-amber-400 bg-amber-950/60 border-amber-800';
+          const esFin = p.estado.startsWith('Finalizado');
+          const colorEstado = esFin ? 'text-emerald-400 bg-emerald-950/60 border-emerald-800' : 'text-amber-400 bg-amber-950/60 border-amber-800';
+          const enlaceHtml = p.fotosUrl
+            ? `<a href="${p.fotosUrl}" target="_blank" class="inline-flex items-center space-x-1 text-[11px] text-sky-400 underline mt-1"><i class="fa-solid fa-images"></i><span>Ver carpeta de fotos</span></a>`
+            : '';
           const item = document.createElement('div');
           item.className = 'bg-slate-800/80 border border-slate-700 rounded-xl p-3 flex justify-between items-start space-x-2';
           item.innerHTML = `
@@ -542,6 +781,7 @@
               </div>
               <p class="text-xs font-semibold text-slate-200 truncate mt-0.5">${p.coche}</p>
               <p class="text-[11px] text-slate-400 truncate">Exp: ${p.expediente}</p>
+              ${enlaceHtml}
             </div>
             <span class="text-[10px] font-bold px-2 py-0.5 rounded border ${colorEstado} uppercase shrink-0">${p.estado}</span>
           `;
@@ -549,52 +789,45 @@
         });
       }
 
-      if (btnAbrirHistorial) {
-        btnAbrirHistorial.addEventListener('click', () => {
-          renderizarHistorial();
-          modalHistorial.classList.remove('hidden');
-          modalHistorial.classList.add('flex');
-        });
-      }
+      document.getElementById('btn-abrir-historial').addEventListener('click', () => {
+        renderizarHistorial();
+        modalHistorial.classList.remove('hidden');
+        modalHistorial.classList.add('flex');
+      });
 
-      if (btnCerrarHistorial) {
-        btnCerrarHistorial.addEventListener('click', () => {
-          modalHistorial.classList.add('hidden');
-          modalHistorial.classList.remove('flex');
-        });
-      }
+      document.getElementById('btn-cerrar-historial').addEventListener('click', () => {
+        modalHistorial.classList.add('hidden');
+        modalHistorial.classList.remove('flex');
+      });
 
       const btnCopiarResumen = document.getElementById('btn-copiar-resumen');
-      if (btnCopiarResumen) {
-        btnCopiarResumen.addEventListener('click', () => {
-          const lista = obtenerHistorial();
-          if (lista.length === 0) {
-            alert('No hay partes para copiar');
-            return;
-          }
-          let texto = `📋 RESUMEN DE SERVICIOS REALIZADOS (${lista.length}):\n\n`;
-          lista.forEach((p, i) => {
-            texto += `${i + 1}. [${p.fecha}] ${p.matricula} - ${p.coche} | Exp: ${p.expediente} | Estado: ${p.estado}\n`;
-          });
-          navigator.clipboard.writeText(texto).then(() => {
-            btnCopiarResumen.innerHTML = '<i class="fa-solid fa-check"></i><span>¡Copiado!</span>';
-            setTimeout(() => {
-              btnCopiarResumen.innerHTML = '<i class="fa-solid fa-copy"></i><span>Copiar Resumen</span>';
-            }, 2000);
-          });
+      btnCopiarResumen.addEventListener('click', () => {
+        const lista = obtenerHistorial();
+        if (lista.length === 0) {
+          alert('No hay partes para copiar');
+          return;
+        }
+        let texto = `📋 RESUMEN DE SERVICIOS REALIZADOS (${lista.length}):\n\n`;
+        lista.forEach((p, i) => {
+          texto += `${i + 1}. [${p.fecha}] ${p.matricula} - ${p.coche} | Exp: ${p.expediente} | Estado: ${p.estado}`;
+          if (p.fotosUrl) texto += ` | Fotos: ${p.fotosUrl}`;
+          texto += `\n`;
         });
-      }
+        navigator.clipboard.writeText(texto).then(() => {
+          btnCopiarResumen.innerHTML = '<i class="fa-solid fa-check"></i><span>¡Copiado!</span>';
+          setTimeout(() => {
+            btnCopiarResumen.innerHTML = '<i class="fa-solid fa-copy"></i><span>Copiar Resumen</span>';
+          }, 2000);
+        });
+      });
 
-      const btnLimpiar = document.getElementById('btn-limpiar-historial');
-      if (btnLimpiar) {
-        btnLimpiar.addEventListener('click', () => {
-          if (confirm('¿Seguro que quieres vaciar el historial de partes del móvil?')) {
-            localStorage.removeItem(STORAGE_KEY);
-            renderizarHistorial();
-            actualizarContadorBadge();
-          }
-        });
-      }
+      document.getElementById('btn-limpiar-historial').addEventListener('click', () => {
+        if (confirm('¿Seguro que quieres vaciar el historial de partes del móvil?')) {
+          localStorage.removeItem(STORAGE_KEY);
+          renderizarHistorial();
+          actualizarContadorBadge();
+        }
+      });
 
       actualizarContadorBadge();
     });
