@@ -84,20 +84,20 @@
           <input id="val-contacto" type="text" value="Conductor" class="bg-slate-950/70 border border-slate-700/80 focus:border-emerald-500 rounded-lg px-2.5 py-1 text-right text-base font-bold text-slate-200 focus:outline-none w-44">
         </div>
       </div>
-      <div class="grid grid-cols-2 gap-3 pt-1">
-        <a id="btn-llamar" href="#" class="bg-emerald-600 active:bg-emerald-700 text-white font-bold py-3.5 px-3 rounded-xl flex items-center justify-center space-x-2 text-base shadow-md transition-all">
+      <div class="space-y-2.5 pt-1">
+        <a id="btn-llamar" href="#" class="w-full bg-emerald-600 active:bg-emerald-700 text-white font-bold py-3.5 px-4 rounded-xl flex items-center justify-center space-x-2 text-base shadow-md transition-all">
           <i class="fa-solid fa-phone text-lg"></i>
           <span id="txt-btn-llamar">Llamar</span>
         </a>
-        <div class="flex rounded-xl overflow-hidden shadow-md">
-          <select id="select-tiempo-wa" aria-label="Tiempo estimado" class="bg-emerald-600 text-slate-950 font-black text-xs px-2 border-r border-emerald-700/40 focus:outline-none cursor-pointer">
-            <option value="15 minutos" selected>15'</option>
-            <option value="20 minutos">20'</option>
+        <div class="flex rounded-xl overflow-hidden shadow-md w-full">
+          <select id="select-tiempo-wa" aria-label="Tiempo estimado" class="bg-emerald-600 text-slate-950 font-black text-sm px-3.5 py-3.5 border-r border-emerald-700/40 focus:outline-none cursor-pointer shrink-0">
+            <option value="15 minutos" selected>15 min</option>
+            <option value="20 minutos">20 min</option>
             <option value="unos minutos">En unos min</option>
           </select>
-          <a id="btn-whatsapp" href="#" target="_blank" class="flex-1 bg-emerald-500 active:bg-emerald-600 text-slate-950 font-black py-3.5 px-2 flex items-center justify-center space-x-1.5 text-sm transition-all">
+          <a id="btn-whatsapp" href="#" target="_blank" class="flex-1 bg-emerald-500 active:bg-emerald-600 text-slate-950 font-black py-3.5 px-4 flex items-center justify-center space-x-2 text-base transition-all whitespace-nowrap">
             <i class="fa-brands fa-whatsapp text-xl"></i>
-            <span>Avisar</span>
+            <span>Avisar por WhatsApp</span>
           </a>
         </div>
       </div>
@@ -119,30 +119,23 @@
       </a>
     </section>
 
-    <!-- SECUENCIA DE CERROJOS Y ENTREGA -->
+    <!-- FOTOS DE DAÑOS, RUTA DESTINO Y CERROJO DE ENTREGA -->
     <section class="bg-slate-900/90 border-2 border-dashed border-amber-500/50 rounded-2xl p-4 space-y-4">
       
-      <!-- Paso 1: Foto Recogida -->
+      <!-- Fotos opcionales de daños previos -->
       <div class="text-center space-y-2">
         <span class="inline-block bg-amber-500/10 text-amber-400 text-xs font-extrabold uppercase px-2.5 py-0.5 rounded-full border border-amber-500/30">
-          1. Cerrojo Recogida
+          Daños Previos / Detalles (Opcional)
         </span>
-        <input type="file" id="input-cam-recogida" accept="image/*" capture="environment" class="hidden">
-        <button id="btn-foto-recogida" type="button" class="w-full bg-slate-800 active:bg-slate-700 border border-slate-600 text-white font-bold py-3.5 rounded-xl flex items-center justify-center space-x-2 transition-all">
-          <i class="fa-solid fa-camera text-slate-300"></i>
-          <span id="txt-btn-recogida">Foto coche cargado</span>
-        </button>
-
-        <!-- Botón opcional para fotos extra de daños previos -->
         <input type="file" id="input-cam-extras" accept="image/*" capture="environment" multiple class="hidden">
-        <button id="btn-fotos-extras" type="button" class="w-full bg-slate-950/80 hover:bg-slate-800 border border-slate-700 text-slate-300 text-xs font-bold py-2.5 rounded-xl flex items-center justify-center space-x-2 transition-all">
+        <button id="btn-fotos-extras" type="button" class="w-full bg-slate-800 hover:bg-slate-700 active:bg-slate-700 border border-slate-600 text-slate-200 text-sm font-bold py-3.5 rounded-xl flex items-center justify-center space-x-2 transition-all">
           <i class="fa-solid fa-images text-amber-400"></i>
           <span id="txt-btn-extras">+ Añadir foto de daños / detalles (0)</span>
         </button>
       </div>
 
       <!-- Navegación 2: Entrega -->
-      <div id="panel-ruta-entrega" class="opacity-40 transition-opacity duration-300 pointer-events-none border-t border-b border-slate-700 py-4 my-2">
+      <div id="panel-ruta-entrega" class="border-t border-b border-slate-700 py-4 my-2">
         <div class="flex items-start space-x-3 mb-3">
           <i class="fa-solid fa-flag-checkered text-rose-500 text-lg mt-1"></i>
           <div>
@@ -157,10 +150,10 @@
         </a>
       </div>
 
-      <!-- Paso 2: Foto Entrega -->
-      <div id="panel-entrega" class="opacity-40 transition-opacity duration-300 pointer-events-none text-center">
+      <!-- Cerrojo Obligatorio: Foto Entrega -->
+      <div id="panel-entrega" class="text-center">
         <span class="inline-block bg-rose-500/10 text-rose-400 text-xs font-extrabold uppercase px-2.5 py-0.5 rounded-full border border-rose-500/30 mb-2">
-          2. Cerrojo Descarga
+          Cerrojo Entrega Taller (Obligatorio)
         </span>
         <input type="file" id="input-cam-entrega" accept="image/*" capture="environment" class="hidden">
         <button id="btn-foto-entrega" type="button" class="w-full bg-slate-800 active:bg-slate-700 border border-slate-600 text-white font-bold py-3.5 rounded-xl flex items-center justify-center space-x-2 transition-all">
@@ -171,7 +164,7 @@
     </section>
 
     <!-- KILÓMETROS Y OBSERVACIONES -->
-    <section id="panel-km-notas" class="opacity-40 transition-opacity duration-300 pointer-events-none bg-slate-900 border border-slate-700 rounded-2xl p-4 shadow-lg mb-4 mt-2">
+    <section id="panel-km-notas" class="bg-slate-900 border border-slate-700 rounded-2xl p-4 shadow-lg mb-4 mt-2">
       <div class="space-y-3">
         <div>
           <label for="input-km" class="block text-xs font-semibold text-slate-400 uppercase mb-1">Kilómetros del Servicio</label>
@@ -192,7 +185,7 @@
     <!-- BOTÓN FINALIZAR -->
     <button id="btn-finalizar" type="button" class="w-full bg-emerald-600/30 text-white/40 font-black text-lg py-4 rounded-2xl shadow-xl flex items-center justify-center space-x-2 uppercase tracking-wide cursor-not-allowed pointer-events-none transition-all duration-300">
       <i class="fa-solid fa-lock"></i>
-      <span id="txt-btn-finalizar">Bloqueado</span>
+      <span id="txt-btn-finalizar">Haz foto entrega taller</span>
     </button>
 
     <!-- TARJETA RESULTADO CON ENLACE PÚBLICO A FOTOS -->
@@ -288,9 +281,9 @@
       </div>
       <ol class="space-y-3 text-xs text-slate-300 list-decimal pl-4 leading-relaxed">
         <li><b>Abre el enlace del parte:</b> Al pulsar el enlace del servicio, se rellenan solos matrícula, coche, avería, teléfono y direcciones.</li>
-        <li><b>Llama o avisa por WhatsApp:</b> Elige si llegas en <i>15'</i>, <i>20'</i> o <i>En unos min</i> y pulsa <i>Avisar</i> para mandar el WhatsApp sin guardar el número.</li>
-        <li><b>1. Cerrojo Recogida:</b> Al cargar el coche, haz la foto de recogida (y fotos extra si tiene golpes previos). Se desbloquea la ruta al taller.</li>
-        <li><b>2. Cerrojo Descarga:</b> Al dejar el coche en destino, haz la foto de entrega y revisa los kilómetros.</li>
+        <li><b>Llama o avisa por WhatsApp:</b> Elige si llegas en <i>15 min</i>, <i>20 min</i> o <i>En unos min</i> y pulsa <i>Avisar por WhatsApp</i> para mandar el aviso sin guardar el número.</li>
+        <li><b>Daños previos (opcional):</b> Si el vehículo tiene golpes previos, añádelos pulsando <i>+ Añadir foto de daños / detalles</i>.</li>
+        <li><b>Cerrojo Entrega Taller:</b> Al dejar el coche en destino, haz la foto de entrega y revisa los kilómetros.</li>
         <li><b>Finalizar Servicio:</b> Pulsa el botón verde. Las fotos se comprimen solas, se suben a Google Drive con enlace público y el parte queda apuntado en Google Sheets.</li>
       </ol>
       <button id="btn-entendido-ayuda" type="button" class="w-full bg-sky-600 hover:bg-sky-500 text-white font-bold py-2.5 rounded-xl text-xs">
@@ -310,7 +303,6 @@
 
       // Almacén en memoria de fotos comprimidas listas para subir
       const fotosCapturadas = {
-        recogida: null,
         entrega: null,
         extras: []
       };
@@ -462,53 +454,15 @@
         }
       }
 
-      // 2. Control de Cerrojos, Cámara y Compresión
-      const btnRecogida = document.getElementById('btn-foto-recogida');
-      const inputCamRecogida = document.getElementById('input-cam-recogida');
+      // 2. Control de Fotos (Daños opcionales + Cerrojo Entrega)
       const btnExtras = document.getElementById('btn-fotos-extras');
       const inputCamExtras = document.getElementById('input-cam-extras');
-      const panelRutaEntrega = document.getElementById('panel-ruta-entrega');
-      const panelEntrega = document.getElementById('panel-entrega');
       const btnEntrega = document.getElementById('btn-foto-entrega');
       const inputCamEntrega = document.getElementById('input-cam-entrega');
       const btnFinalizar = document.getElementById('btn-finalizar');
       const panelKmNotas = document.getElementById('panel-km-notas');
 
-      let recogidaDesbloqueada = false;
       let entregaDesbloqueada = false;
-
-      function desbloquearRecogida() {
-        if (recogidaDesbloqueada) return;
-        recogidaDesbloqueada = true;
-
-        const header = document.getElementById('header-banner');
-        header.classList.remove('bg-slate-900', 'border-slate-800');
-        header.classList.add('bg-rose-950', 'border-rose-700');
-
-        const title = document.getElementById('header-title');
-        title.innerText = "VEHÍCULO EN PLATAFORMA";
-        title.classList.remove('text-slate-300');
-        title.classList.add('text-rose-200');
-
-        document.getElementById('txt-btn-recogida').innerText = "Cargado ✓";
-        btnRecogida.classList.remove('bg-slate-800', 'border-slate-600');
-        btnRecogida.classList.add('bg-emerald-700', 'border-emerald-500');
-
-        panelRutaEntrega.classList.remove('opacity-40', 'pointer-events-none');
-        panelEntrega.classList.remove('opacity-40', 'pointer-events-none');
-        panelKmNotas.classList.remove('opacity-40', 'pointer-events-none');
-
-        actualizarEstadoParte(expediente, 'En plataforma');
-      }
-
-      btnRecogida.addEventListener('click', () => inputCamRecogida.click());
-      inputCamRecogida.addEventListener('change', async () => {
-        if (inputCamRecogida.files && inputCamRecogida.files.length > 0) {
-          document.getElementById('txt-btn-recogida').innerText = "Procesando foto...";
-          fotosCapturadas.recogida = await comprimirImagen(inputCamRecogida.files[0], '01_Recogida_' + matricula);
-          desbloquearRecogida();
-        }
-      });
 
       // Fotos adicionales de daños
       btnExtras.addEventListener('click', () => inputCamExtras.click());
@@ -517,7 +471,7 @@
           document.getElementById('txt-btn-extras').innerText = "Procesando fotos...";
           for (let i = 0; i < inputCamExtras.files.length; i++) {
             const num = fotosCapturadas.extras.length + 1;
-            const comp = await comprimirImagen(inputCamExtras.files[i], `02_Detalle_${num}_${matricula}`);
+            const comp = await comprimirImagen(inputCamExtras.files[i], `01_Dano_Detalle_${num}_${matricula}`);
             fotosCapturadas.extras.push(comp);
           }
           document.getElementById('txt-btn-extras').innerText = `+ Añadir foto de daños / detalles (${fotosCapturadas.extras.length})`;
@@ -533,7 +487,7 @@
         btnEntrega.classList.add('bg-emerald-700', 'border-emerald-500');
 
         const header = document.getElementById('header-banner');
-        header.classList.remove('bg-rose-950', 'border-rose-700');
+        header.classList.remove('bg-slate-900', 'border-slate-800');
         header.classList.add('bg-emerald-950', 'border-emerald-700');
         document.getElementById('header-title').innerText = "ENTREGA EN DESTINO";
 
@@ -554,7 +508,7 @@
       inputCamEntrega.addEventListener('change', async () => {
         if (inputCamEntrega.files && inputCamEntrega.files.length > 0) {
           document.getElementById('txt-btn-entrega').innerText = "Procesando foto...";
-          fotosCapturadas.entrega = await comprimirImagen(inputCamEntrega.files[0], '03_Entrega_' + matricula);
+          fotosCapturadas.entrega = await comprimirImagen(inputCamEntrega.files[0], '02_Entrega_' + matricula);
           desbloquearEntrega();
         }
       });
@@ -586,7 +540,6 @@
         btnFinalizar.innerHTML = '<i class="fa-solid fa-spinner fa-spin mr-2"></i><span>SUBIENDO FOTOS A DRIVE...</span>';
 
         const listaFotosEnvio = [];
-        if (fotosCapturadas.recogida) listaFotosEnvio.push(fotosCapturadas.recogida);
         if (fotosCapturadas.extras.length > 0) listaFotosEnvio.push(...fotosCapturadas.extras);
         if (fotosCapturadas.entrega) listaFotosEnvio.push(fotosCapturadas.entrega);
 
