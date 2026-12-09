@@ -135,15 +135,47 @@
       </div>
 
       <!-- Navegación 2: Entrega -->
-      <div id="panel-ruta-entrega" class="border-t border-b border-slate-700 py-4 my-2">
-        <div class="flex items-start space-x-3 mb-3">
-          <i class="fa-solid fa-flag-checkered text-rose-500 text-lg mt-1"></i>
-          <div>
-            <span class="text-xs font-semibold text-slate-400 uppercase">Destino / Taller</span>
-            <p id="val-dir-ent" class="text-base font-bold text-slate-100 leading-snug">Destino a determinar</p>
-            <p id="val-pob-ent" class="text-xs text-slate-400 mt-0.5">---</p>
+      <div id="panel-ruta-entrega" class="border-t border-b border-slate-700 py-4 my-2 space-y-3">
+        <div class="flex items-start justify-between gap-2">
+          <div class="flex items-start space-x-3 min-w-0">
+            <i class="fa-solid fa-flag-checkered text-rose-500 text-lg mt-1 shrink-0"></i>
+            <div class="min-w-0">
+              <div class="flex items-center flex-wrap gap-1.5">
+                <span class="text-xs font-semibold text-slate-400 uppercase">Destino / Taller</span>
+                <span id="badge-ent-actualizado" class="hidden bg-emerald-500/20 text-emerald-400 border border-emerald-500/40 text-[10px] font-bold px-2 py-0.5 rounded-full uppercase">Actualizado ✓</span>
+              </div>
+              <p id="val-dir-ent" class="text-base font-bold text-slate-100 leading-snug break-words">Destino a determinar</p>
+              <p id="val-pob-ent" class="text-xs text-slate-400 mt-0.5 break-all">---</p>
+            </div>
+          </div>
+          <button id="btn-editar-ent-manual" type="button" title="Escribir o pegar destino manualmente" class="bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 w-8 h-8 rounded-lg text-xs flex items-center justify-center shrink-0">
+            <i class="fa-solid fa-pen"></i>
+          </button>
+        </div>
+
+        <!-- Botones rápidos para cambiar al destino real -->
+        <div class="grid grid-cols-2 gap-2">
+          <button id="btn-pegar-entrega" type="button" class="bg-slate-800 hover:bg-slate-700 active:bg-slate-700 border border-slate-600 text-sky-300 font-bold py-2.5 px-2.5 rounded-xl flex items-center justify-center space-x-1.5 text-xs shadow transition-all">
+            <i class="fa-solid fa-paste"></i>
+            <span>Pegar ubicación</span>
+          </button>
+          <button id="btn-gps-entrega" type="button" class="bg-slate-800 hover:bg-slate-700 active:bg-slate-700 border border-slate-600 text-emerald-300 font-bold py-2.5 px-2.5 rounded-xl flex items-center justify-center space-x-1.5 text-xs shadow transition-all">
+            <i class="fa-solid fa-location-crosshairs"></i>
+            <span id="txt-btn-gps-ent">Mi ubicación GPS</span>
+          </button>
+        </div>
+
+        <!-- Caja manual/pegar alternativa -->
+        <div id="box-manual-entrega" class="hidden bg-slate-950/90 border border-slate-700 rounded-xl p-2.5 space-y-2">
+          <label for="input-manual-entrega" class="block text-[11px] font-bold text-slate-400 uppercase">Pega enlace de WhatsApp/Maps o escribe el taller real:</label>
+          <div class="flex space-x-2">
+            <input id="input-manual-entrega" type="text" placeholder="Pega aquí ubicación o taller..." class="flex-1 bg-slate-900 border border-slate-700 focus:border-sky-500 rounded-lg px-3 py-2 text-xs text-white focus:outline-none">
+            <button id="btn-aplicar-manual-ent" type="button" class="bg-sky-600 hover:bg-sky-500 text-white font-bold px-3 py-2 rounded-lg text-xs shrink-0">
+              Aplicar
+            </button>
           </div>
         </div>
+
         <a id="btn-maps-ent" href="#" target="_blank" class="w-full bg-blue-600 active:bg-blue-700 text-white font-bold py-3 px-4 rounded-xl flex items-center justify-center space-x-2 text-sm shadow-md">
           <i class="fa-solid fa-diamond-turn-right"></i>
           <span>Ruta a Destino</span>
@@ -283,6 +315,7 @@
         <li><b>Abre el enlace del parte:</b> Al pulsar el enlace del servicio, se rellenan solos matrícula, coche, avería, teléfono y direcciones.</li>
         <li><b>Llama o avisa por WhatsApp:</b> Elige si llegas en <i>15 min</i>, <i>20 min</i> o <i>En unos min</i> y pulsa <i>Avisar por WhatsApp</i> para mandar el aviso sin guardar el número.</li>
         <li><b>Daños previos (opcional):</b> Si el vehículo tiene golpes previos, añádelos pulsando <i>+ Añadir foto de daños / detalles</i>.</li>
+        <li><b>Cambio de destino real:</b> Si el cliente te manda otro taller por WhatsApp, cópialo y pulsa <i>Pegar ubicación</i>; o pulsa <i>Mi ubicación GPS</i> al llegar a descargar.</li>
         <li><b>Cerrojo Entrega Taller:</b> Al dejar el coche en destino, haz la foto de entrega y revisa los kilómetros.</li>
         <li><b>Finalizar Servicio:</b> Pulsa el botón verde. Las fotos se comprimen solas, se suben a Google Drive con enlace público y el parte queda apuntado en Google Sheets.</li>
       </ol>
@@ -373,7 +406,96 @@
       const telRaw = (params.get('tel') || '').trim();
       const kmUrl = (params.get('km') || '').trim();
 
+      // Estado dinámico de entrega (se actualiza si pegas ubicación o usas GPS)
+      let dirEntActual = dirEnt;
+      let pobEntActual = pobEnt;
+      let coordsEntActual = coordsEnt;
+      let urlEntActual = '';
+      let entregaModificada = false;
+
       let telLimpio9 = '';
+
+      function obtenerTextoEntregaCompleto() {
+        const base = pobEntActual ? `${dirEntActual} (${pobEntActual})` : dirEntActual;
+        if (entregaModificada && urlEntActual && !base.includes(urlEntActual)) {
+          return `${base} | Maps: ${urlEntActual}`;
+        }
+        return base;
+      }
+
+      function aplicarDestinoActualizado(nuevaDir, nuevaPob, nuevasCoords, nuevaUrl) {
+        dirEntActual = nuevaDir;
+        pobEntActual = nuevaPob;
+        coordsEntActual = nuevasCoords || '';
+        urlEntActual = nuevaUrl || '';
+        entregaModificada = true;
+
+        document.getElementById('val-dir-ent').innerText = dirEntActual;
+        document.getElementById('val-pob-ent').innerText = pobEntActual || '---';
+
+        const badge = document.getElementById('badge-ent-actualizado');
+        if (badge) badge.classList.remove('hidden');
+
+        const btnMapsEnt = document.getElementById('btn-maps-ent');
+        if (urlEntActual) {
+          btnMapsEnt.href = urlEntActual;
+        } else {
+          const query = coordsEntActual ? coordsEntActual : `${dirEntActual}, ${pobEntActual}`;
+          btnMapsEnt.href = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(query)}`;
+        }
+
+        // Actualizar también en el historial local si el expediente ya existe
+        if (expediente !== '---') {
+          let lista = obtenerHistorial();
+          const index = lista.findIndex(p => p.expediente === expediente);
+          if (index >= 0) {
+            lista[index].entrega = obtenerTextoEntregaCompleto();
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(lista));
+          }
+        }
+      }
+
+      function procesarTextoUbicacionCliente(rawTexto) {
+        const texto = (rawTexto || '').trim();
+        if (!texto) return false;
+
+        // 1. Detectar si contiene un enlace http/https (ej. ubicación compartida de WhatsApp o Google Maps)
+        const matchUrl = texto.match(/https?:\/\/[^\s]+/i);
+        const urlEncontrada = matchUrl ? matchUrl[0] : '';
+
+        // 2. Detectar si contiene coordenadas (lat, lng) en el texto o dentro de la URL
+        const matchCoords = texto.match(/(-?\d{1,2}\.\d{4,})\s*,\s*(-?\d{1,3}\.\d{4,})/);
+        const coordsEncontradas = matchCoords ? `${matchCoords[1]},${matchCoords[2]}` : '';
+
+        // 3. Extraer texto descriptivo quitando la URL
+        const textoSinUrl = texto.replace(/https?:\/\/[^\s]+/gi, '').replace(/\s+/g, ' ').trim();
+
+        let nuevaDir = '';
+        let nuevaPob = '';
+        let nuevaUrl = '';
+
+        if (textoSinUrl && textoSinUrl !== coordsEncontradas) {
+          nuevaDir = textoSinUrl;
+          nuevaPob = coordsEncontradas ? `GPS: ${coordsEncontradas}` : (urlEncontrada || 'Destino actualizado por conductor');
+        } else if (coordsEncontradas) {
+          nuevaDir = 'Ubicación enviada por cliente';
+          nuevaPob = coordsEncontradas;
+        } else if (urlEncontrada) {
+          nuevaDir = 'Ubicación de WhatsApp / Maps';
+          nuevaPob = urlEncontrada;
+        }
+
+        if (urlEncontrada) {
+          nuevaUrl = urlEncontrada;
+        } else if (coordsEncontradas) {
+          nuevaUrl = `https://www.google.com/maps?q=${encodeURIComponent(coordsEncontradas)}`;
+        } else {
+          nuevaUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(nuevaDir)}`;
+        }
+
+        aplicarDestinoActualizado(nuevaDir, nuevaPob, coordsEncontradas, nuevaUrl);
+        return true;
+      }
 
       if (params.toString() !== "") {
         document.getElementById('val-exp').innerText = 'EXP. ' + expediente;
@@ -389,8 +511,8 @@
 
         document.getElementById('val-dir-rec').innerText = dirRec;
         document.getElementById('val-pob-rec').innerText = pobRec;
-        document.getElementById('val-dir-ent').innerText = dirEnt;
-        document.getElementById('val-pob-ent').innerText = pobEnt;
+        document.getElementById('val-dir-ent').innerText = dirEntActual;
+        document.getElementById('val-pob-ent').innerText = pobEntActual;
         
         if (kmUrl) {
           document.getElementById('input-km').value = kmUrl;
@@ -430,11 +552,11 @@
           if (selectTiempoWa) selectTiempoWa.classList.add('opacity-40', 'pointer-events-none');
         }
 
-        // Navegación GPS
+        // Navegación GPS inicial
         const queryRec = coordsRec ? coordsRec : `${dirRec}, ${pobRec}`;
         document.getElementById('btn-maps-rec').href = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(queryRec)}`;
 
-        const queryEnt = coordsEnt ? coordsEnt : `${dirEnt}, ${pobEnt}`;
+        const queryEnt = coordsEntActual ? coordsEntActual : `${dirEntActual}, ${pobEntActual}`;
         document.getElementById('btn-maps-ent').href = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(queryEnt)}`;
 
         if (expediente !== '---') {
@@ -445,7 +567,7 @@
             cliente,
             contacto,
             recogida: `${dirRec} (${pobRec})`,
-            entrega: `${dirEnt} (${pobEnt})`,
+            entrega: obtenerTextoEntregaCompleto(),
             estado: 'Pendiente',
             fotosUrl: '',
             fecha: new Date().toLocaleDateString('es-ES'),
@@ -453,6 +575,94 @@
           });
         }
       }
+
+      // 1B. Controles para actualizar Destino / Taller (Pegar ubicación o GPS actual)
+      const btnPegarEntrega = document.getElementById('btn-pegar-entrega');
+      const btnGpsEntrega = document.getElementById('btn-gps-entrega');
+      const txtBtnGpsEnt = document.getElementById('txt-btn-gps-ent');
+      const btnEditarEntManual = document.getElementById('btn-editar-ent-manual');
+      const boxManualEntrega = document.getElementById('box-manual-entrega');
+      const inputManualEntrega = document.getElementById('input-manual-entrega');
+      const btnAplicarManualEnt = document.getElementById('btn-aplicar-manual-ent');
+
+      function mostrarCajaManualEntrega() {
+        boxManualEntrega.classList.remove('hidden');
+        inputManualEntrega.focus();
+      }
+
+      btnEditarEntManual.addEventListener('click', () => {
+        boxManualEntrega.classList.toggle('hidden');
+        if (!boxManualEntrega.classList.contains('hidden')) {
+          inputManualEntrega.focus();
+        }
+      });
+
+      btnAplicarManualEnt.addEventListener('click', () => {
+        if (procesarTextoUbicacionCliente(inputManualEntrega.value)) {
+          inputManualEntrega.value = '';
+          boxManualEntrega.classList.add('hidden');
+        }
+      });
+
+      inputManualEntrega.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          btnAplicarManualEnt.click();
+        }
+      });
+
+      btnPegarEntrega.addEventListener('click', async () => {
+        try {
+          if (navigator.clipboard && navigator.clipboard.readText) {
+            const textoPortapapeles = await navigator.clipboard.readText();
+            if (procesarTextoUbicacionCliente(textoPortapapeles)) {
+              boxManualEntrega.classList.add('hidden');
+              return;
+            }
+          }
+          // Si el portapapeles está vacío o el navegador bloquea la lectura directa, abre la caja para pegar
+          mostrarCajaManualEntrega();
+        } catch (err) {
+          mostrarCajaManualEntrega();
+        }
+      });
+
+      btnGpsEntrega.addEventListener('click', () => {
+        if (!navigator.geolocation) {
+          alert('Este navegador no permite obtener la ubicación GPS.');
+          return;
+        }
+        btnGpsEntrega.disabled = true;
+        txtBtnGpsEnt.innerText = 'Buscando GPS...';
+
+        navigator.geolocation.getCurrentPosition(
+          (pos) => {
+            const lat = pos.coords.latitude.toFixed(6);
+            const lng = pos.coords.longitude.toFixed(6);
+            const coordsStr = `${lat}, ${lng}`;
+            const gpsMapsUrl = `https://www.google.com/maps?q=${lat},${lng}`;
+
+            const esGenerico = /PENDIENTE|DETERMINAR|CONCRETAR|SIN DESTINO|Ubicación/i.test(dirEntActual);
+            const nuevaDir = esGenerico ? 'Entrega real registrada por GPS' : dirEntActual;
+            const nuevaPob = `GPS: ${coordsStr}`;
+
+            aplicarDestinoActualizado(nuevaDir, nuevaPob, `${lat},${lng}`, gpsMapsUrl);
+            boxManualEntrega.classList.add('hidden');
+
+            txtBtnGpsEnt.innerText = 'GPS fijado ✓';
+            btnGpsEntrega.disabled = false;
+            setTimeout(() => {
+              txtBtnGpsEnt.innerText = 'Mi ubicación GPS';
+            }, 2500);
+          },
+          (err) => {
+            btnGpsEntrega.disabled = false;
+            txtBtnGpsEnt.innerText = 'Mi ubicación GPS';
+            alert('No se pudo obtener la ubicación. Comprueba que tienes el GPS/Ubicación activado en el teléfono.');
+          },
+          { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 }
+        );
+      });
 
       // 2. Control de Fotos (Daños opcionales + Cerrojo Entrega)
       const btnExtras = document.getElementById('btn-fotos-extras');
@@ -556,7 +766,7 @@
           contacto: document.getElementById('val-contacto').value.trim() || contacto,
           telefono: telLimpio9 || telRaw,
           recogida: `${dirRec} (${pobRec})`,
-          entrega: `${dirEnt} (${pobEnt})`,
+          entrega: obtenerTextoEntregaCompleto(),
           kilometros: kmFinal,
           observacionesBase: obsFinal,
           fotos: listaFotosEnvio
