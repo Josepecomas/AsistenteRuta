@@ -7,7 +7,7 @@
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
   <meta http-equiv="Pragma" content="no-cache">
   <meta http-equiv="Expires" content="0">
-  
+
   <title>Asistente de Ruta - Modo Cabina</title>
   <meta name="theme-color" content="#020617">
   <!-- Tailwind CSS -->
@@ -23,7 +23,7 @@
   <!-- CABECERA DINÁMICA -->
   <header id="header-banner" class="bg-slate-900 border-b border-slate-800 px-3 py-3 sticky top-0 z-40 flex items-center justify-between transition-colors duration-500 shadow-md">
     <div class="flex items-center space-x-2 min-w-0">
-      <span class="inline-block w-3 h-3 bg-emerald-500 rounded-full animate-pulse shrink-0"></span>
+      <span id="dot-estado-header" class="inline-block w-3 h-3 bg-emerald-500 rounded-full animate-pulse shrink-0"></span>
       <span id="header-title" class="font-black tracking-wider text-xs sm:text-sm uppercase text-slate-300 truncate">SERVICIO ACTIVO</span>
     </div>
     <div class="flex items-center space-x-1.5 shrink-0">
@@ -47,11 +47,22 @@
     <div id="banner-sin-nube" class="hidden bg-amber-950/70 border border-amber-600/60 rounded-2xl p-3.5 text-xs text-amber-200 flex items-center justify-between gap-3">
       <div class="flex items-start space-x-2.5">
         <i class="fa-solid fa-cloud-arrow-up text-amber-400 text-base mt-0.5"></i>
-        <span><b>Modo Local:</b> Configura tu enlace de Google Drive/Sheets en <b>⚙️</b> para subir fotos a la nube.</span>
+        <span><b>Modo Local:</b> Configura tu enlace de Google Drive/Sheets en <b>⚙️</b> para subir partes y fotos a la nube.</span>
       </div>
       <button id="btn-banner-config" type="button" class="bg-amber-500 text-slate-950 font-black px-3 py-1.5 rounded-lg shrink-0 uppercase">
         Configurar
       </button>
+    </div>
+
+    <!-- AVISO SI ESTE EXPEDIENTE YA SE REGISTRÓ ANTERIORMENTE -->
+    <div id="banner-ya-enviado" class="hidden bg-emerald-950/70 border border-emerald-600/60 rounded-2xl p-3 text-xs text-emerald-200 flex items-center justify-between gap-2">
+      <div class="flex items-center space-x-2 min-w-0">
+        <i class="fa-solid fa-circle-check text-emerald-400 text-base shrink-0"></i>
+        <span id="txt-ya-enviado" class="truncate">Ya registrado en el historial.</span>
+      </div>
+      <a id="link-ya-enviado" href="#" target="_blank" class="hidden bg-emerald-600 text-white font-bold px-2.5 py-1 rounded-lg text-[11px] shrink-0">
+        Ver foto
+      </a>
     </div>
 
     <!-- TARJETA VEHÍCULO Y AVERÍA -->
@@ -90,10 +101,10 @@
           <span id="txt-btn-llamar">Llamar</span>
         </a>
         <div class="flex rounded-xl overflow-hidden shadow-md w-full">
-          <select id="select-tiempo-wa" aria-label="Tiempo estimado" class="bg-emerald-600 text-slate-950 font-black text-sm px-3.5 py-3.5 border-r border-emerald-700/40 focus:outline-none cursor-pointer shrink-0">
-            <option value="15 minutos" selected>15 min</option>
-            <option value="20 minutos">20 min</option>
-            <option value="unos minutos">En unos min</option>
+          <select id="select-tiempo-wa" aria-label="Tiempo estimado" class="bg-emerald-600 text-slate-950 font-black text-sm px-3 py-3.5 border-r border-emerald-700/40 focus:outline-none cursor-pointer shrink-0">
+            <option value="en unos 15 minutos" selected>15 min</option>
+            <option value="en unos 20 minutos">20 min</option>
+            <option value="en unos minutos">En unos min</option>
           </select>
           <a id="btn-whatsapp" href="#" target="_blank" class="flex-1 bg-emerald-500 active:bg-emerald-600 text-slate-950 font-black py-3.5 px-4 flex items-center justify-center space-x-2 text-base transition-all whitespace-nowrap">
             <i class="fa-brands fa-whatsapp text-xl"></i>
@@ -119,22 +130,63 @@
       </a>
     </section>
 
-    <!-- FOTOS DE DAÑOS, RUTA DESTINO Y CERROJO DE ENTREGA -->
+    <!-- SELECTOR DE RESULTADO DEL SERVICIO -->
+    <section class="bg-slate-900 border-2 border-slate-700 rounded-2xl p-4 space-y-3 shadow-xl">
+      <div class="flex items-center justify-between">
+        <span class="text-xs font-extrabold text-slate-300 uppercase tracking-wider">Resultado del Servicio</span>
+        <span id="badge-modo-actual" class="text-[10px] font-black uppercase px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">Traslado Taller</span>
+      </div>
+
+      <div class="grid grid-cols-2 gap-2">
+        <button id="btn-tipo-TRASLADO" type="button" data-modo="TRASLADO" class="btn-modo-servicio py-3 px-2 rounded-xl border-2 text-xs font-black flex items-center justify-center space-x-1.5 transition-all">
+          <i class="fa-solid fa-truck-pickup"></i>
+          <span>Taller / Destino</span>
+        </button>
+        <button id="btn-tipo-BASE" type="button" data-modo="BASE" class="btn-modo-servicio py-3 px-2 rounded-xl border-2 text-xs font-black flex items-center justify-center space-x-1.5 transition-all">
+          <i class="fa-solid fa-warehouse"></i>
+          <span>Depósito Base</span>
+        </button>
+      </div>
+      <div class="grid grid-cols-3 gap-2">
+        <button id="btn-tipo-RIS" type="button" data-modo="RIS" class="btn-modo-servicio relative py-2.5 px-1.5 rounded-xl border-2 text-xs font-black flex flex-col items-center justify-center leading-tight transition-all">
+          <span id="badge-sugerido-ris" class="hidden absolute -top-2 right-1 bg-cyan-400 text-slate-950 text-[8px] font-black px-1.5 py-0.5 rounded-full uppercase">¿RIS?</span>
+          <i class="fa-solid fa-wrench mb-0.5 text-sm"></i>
+          <span>RIS</span>
+        </button>
+        <button id="btn-tipo-FALLIDO" type="button" data-modo="FALLIDO" class="btn-modo-servicio py-2.5 px-1.5 rounded-xl border-2 text-xs font-black flex flex-col items-center justify-center leading-tight transition-all">
+          <i class="fa-solid fa-triangle-exclamation mb-0.5 text-sm"></i>
+          <span>Fallido</span>
+        </button>
+        <button id="btn-tipo-ANULADO" type="button" data-modo="ANULADO" class="btn-modo-servicio py-2.5 px-1.5 rounded-xl border-2 text-xs font-black flex flex-col items-center justify-center leading-tight transition-all">
+          <i class="fa-solid fa-ban mb-0.5 text-sm"></i>
+          <span>Anulado</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- BLOQUE DE FOTOS, DESTINO Y CONTROLES SEGÚN ESTADO -->
     <section class="bg-slate-900/90 border-2 border-dashed border-amber-500/50 rounded-2xl p-4 space-y-4">
-      
-      <!-- Fotos opcionales de daños previos -->
+
+      <!-- Fotos opcionales de daños previos (Cámara + Galería) -->
       <div class="text-center space-y-2">
         <span class="inline-block bg-amber-500/10 text-amber-400 text-xs font-extrabold uppercase px-2.5 py-0.5 rounded-full border border-amber-500/30">
           Daños Previos / Detalles (Opcional)
         </span>
-        <input type="file" id="input-cam-extras" accept="image/*" capture="environment" multiple class="hidden">
-        <button id="btn-fotos-extras" type="button" class="w-full bg-slate-800 hover:bg-slate-700 active:bg-slate-700 border border-slate-600 text-slate-200 text-sm font-bold py-3.5 rounded-xl flex items-center justify-center space-x-2 transition-all">
-          <i class="fa-solid fa-images text-amber-400"></i>
-          <span id="txt-btn-extras">+ Añadir foto de daños / detalles (0)</span>
-        </button>
+        <input type="file" id="input-cam-extras" accept="image/*" capture="environment" class="hidden">
+        <input type="file" id="input-cam-galeria" accept="image/*" multiple class="hidden">
+        <div class="flex gap-2">
+          <button id="btn-fotos-extras" type="button" class="flex-1 bg-slate-800 hover:bg-slate-700 active:bg-slate-700 border border-slate-600 text-slate-200 text-xs font-bold py-3 rounded-xl flex items-center justify-center space-x-2 transition-all">
+            <i class="fa-solid fa-camera text-amber-400"></i>
+            <span id="txt-btn-extras">Foto daños / detalles (0)</span>
+          </button>
+          <button id="btn-fotos-galeria" type="button" title="Elegir de la galería" class="bg-slate-800 hover:bg-slate-700 active:bg-slate-700 border border-slate-600 text-sky-300 px-3.5 py-3 rounded-xl text-xs font-bold flex items-center justify-center space-x-1 transition-all shrink-0">
+            <i class="fa-solid fa-images text-sm"></i>
+            <span class="hidden sm:inline">Galería</span>
+          </button>
+        </div>
       </div>
 
-      <!-- Navegación 2: Entrega -->
+      <!-- MODO TRASLADO / BASE: Navegación 2 (Destino) -->
       <div id="panel-ruta-entrega" class="border-t border-b border-slate-700 py-4 my-2 space-y-3">
         <div class="flex items-start justify-between gap-2">
           <div class="flex items-start space-x-3 min-w-0">
@@ -153,7 +205,6 @@
           </button>
         </div>
 
-        <!-- Botones rápidos para cambiar al destino real -->
         <div class="grid grid-cols-2 gap-2">
           <button id="btn-pegar-entrega" type="button" class="bg-slate-800 hover:bg-slate-700 active:bg-slate-700 border border-slate-600 text-sky-300 font-bold py-2.5 px-2.5 rounded-xl flex items-center justify-center space-x-1.5 text-xs shadow transition-all">
             <i class="fa-solid fa-paste"></i>
@@ -165,7 +216,6 @@
           </button>
         </div>
 
-        <!-- Caja manual/pegar alternativa -->
         <div id="box-manual-entrega" class="hidden bg-slate-950/90 border border-slate-700 rounded-xl p-2.5 space-y-2">
           <label for="input-manual-entrega" class="block text-[11px] font-bold text-slate-400 uppercase">Pega enlace de WhatsApp/Maps o escribe el taller real:</label>
           <div class="flex space-x-2">
@@ -182,15 +232,96 @@
         </a>
       </div>
 
-      <!-- Cerrojo Obligatorio: Foto Entrega -->
+      <!-- MODO TRASLADO / BASE: Cerrojo Obligatorio Foto Entrega -->
       <div id="panel-entrega" class="text-center">
-        <span class="inline-block bg-rose-500/10 text-rose-400 text-xs font-extrabold uppercase px-2.5 py-0.5 rounded-full border border-rose-500/30 mb-2">
+        <span id="lbl-cerrojo-entrega" class="inline-block bg-rose-500/10 text-rose-400 text-xs font-extrabold uppercase px-2.5 py-0.5 rounded-full border border-rose-500/30 mb-2">
           Cerrojo Entrega Taller (Obligatorio)
         </span>
         <input type="file" id="input-cam-entrega" accept="image/*" capture="environment" class="hidden">
         <button id="btn-foto-entrega" type="button" class="w-full bg-slate-800 active:bg-slate-700 border border-slate-600 text-white font-bold py-3.5 rounded-xl flex items-center justify-center space-x-2 transition-all">
           <i class="fa-solid fa-camera text-slate-300"></i>
           <span id="txt-btn-entrega">Foto entrega taller</span>
+        </button>
+      </div>
+
+      <!-- MODO RIS -->
+      <div id="panel-ris" class="hidden border-t border-slate-700 pt-4 space-y-3">
+        <span class="inline-block bg-cyan-500/10 text-cyan-300 text-xs font-extrabold uppercase px-2.5 py-0.5 rounded-full border border-cyan-500/30">
+          Reparación in-situ (RIS)
+        </span>
+        <div id="chips-ris" class="grid grid-cols-1 gap-2">
+          <button type="button" data-val="004 RIS: Batería" class="chip-ris py-2.5 px-3 rounded-xl border text-xs font-bold text-left transition-all">🔋 004 RIS: Batería (pinzas / arranque)</button>
+          <button type="button" data-val="005 RIS: Rueda" class="chip-ris py-2.5 px-3 rounded-xl border text-xs font-bold text-left transition-all">🛞 005 RIS: Rueda (cambio / reparación)</button>
+          <button type="button" data-val="006 RIS: Combustible / Otros" class="chip-ris py-2.5 px-3 rounded-xl border text-xs font-bold text-left transition-all">🔧 006 RIS: Combustible / Otros in-situ</button>
+        </div>
+        <div>
+          <label for="input-ris-detalle" class="block text-[11px] font-bold text-slate-400 uppercase mb-1">Detalle opcional de la asistencia</label>
+          <input id="input-ris-detalle" type="text" placeholder="Ej: Arranque con pinzas, avisado ir a taller..." class="w-full bg-slate-950 border border-slate-700 focus:border-cyan-500 rounded-xl px-3 py-2.5 text-xs text-white focus:outline-none">
+        </div>
+      </div>
+
+      <!-- MODO FALLIDO -->
+      <div id="panel-fallido" class="hidden border-t border-slate-700 pt-4 space-y-3">
+        <span class="inline-block bg-amber-500/10 text-amber-300 text-xs font-extrabold uppercase px-2.5 py-0.5 rounded-full border border-amber-500/30">
+          Servicio Fallido (elige motivo)
+        </span>
+        <div id="chips-fallido" class="grid grid-cols-2 gap-2">
+          <button type="button" data-val="No localizado" class="chip-fallido py-2.5 px-2 rounded-xl border text-xs font-bold transition-all">No localizado</button>
+          <button type="button" data-val="No contesta" class="chip-fallido py-2.5 px-2 rounded-xl border text-xs font-bold transition-all">No contesta</button>
+          <button type="button" data-val="Cliente renuncia" class="chip-fallido py-2.5 px-2 rounded-xl border text-xs font-bold transition-all">Cliente renuncia</button>
+          <button type="button" data-val="Arranca / Sin avería" class="chip-fallido py-2.5 px-2 rounded-xl border text-xs font-bold transition-all">Arranca / Sin avería</button>
+          <button type="button" data-val="No autorizado" class="chip-fallido py-2.5 px-2 rounded-xl border text-xs font-bold transition-all">No autorizado</button>
+          <button type="button" data-val="Otro" class="chip-fallido py-2.5 px-2 rounded-xl border text-xs font-bold transition-all">Otro motivo</button>
+        </div>
+        <div>
+          <label for="input-fallido-motivo" class="block text-[11px] font-bold text-slate-400 uppercase mb-1">Motivo / aclaración</label>
+          <input id="input-fallido-motivo" type="text" placeholder="Escribe o detalla el motivo..." class="w-full bg-slate-950 border border-slate-700 focus:border-amber-500 rounded-xl px-3 py-2.5 text-xs text-white focus:outline-none">
+        </div>
+        <div>
+          <label for="input-fallido-autoriza" class="block text-[11px] font-bold text-amber-300 uppercase mb-1">¿Quién autorizó el fallido?</label>
+          <input id="input-fallido-autoriza" type="text" placeholder="Ej: David (Base), Lina (AWP), Asitur..." class="w-full bg-slate-950 border border-amber-500/60 focus:border-amber-400 rounded-xl px-3 py-2.5 text-xs text-white focus:outline-none">
+        </div>
+      </div>
+
+      <!-- MODO ANULADO (SE FUE EN CAMINO) -->
+      <div id="panel-anulado" class="hidden border-t border-slate-700 pt-4 space-y-3">
+        <span class="inline-block bg-rose-500/10 text-rose-300 text-xs font-extrabold uppercase px-2.5 py-0.5 rounded-full border border-rose-500/30">
+          Anulado / Se fue en camino
+        </span>
+        <div id="chips-anulado" class="grid grid-cols-2 gap-2">
+          <button type="button" data-val="Se fue en camino" class="chip-anulado py-2.5 px-2 rounded-xl border text-xs font-bold transition-all">Se fue en camino</button>
+          <button type="button" data-val="Cancelado por cliente" class="chip-anulado py-2.5 px-2 rounded-xl border text-xs font-bold transition-all">Cancelado cliente</button>
+          <button type="button" data-val="Cancelado por compañía" class="chip-anulado py-2.5 px-2 rounded-xl border text-xs font-bold transition-all">Cancelado compañía</button>
+          <button type="button" data-val="Lo resolvió solo" class="chip-anulado py-2.5 px-2 rounded-xl border text-xs font-bold transition-all">Lo resolvió solo</button>
+          <button type="button" data-val="Otro" class="chip-anulado col-span-2 py-2.5 px-2 rounded-xl border text-xs font-bold transition-all">Otro motivo</button>
+        </div>
+        <div>
+          <label for="input-anulado-motivo" class="block text-[11px] font-bold text-slate-400 uppercase mb-1">Motivo / aclaración</label>
+          <input id="input-anulado-motivo" type="text" placeholder="Ej: Llamó a mitad de autovía diciendo que se marchó..." class="w-full bg-slate-950 border border-slate-700 focus:border-rose-500 rounded-xl px-3 py-2.5 text-xs text-white focus:outline-none">
+        </div>
+        <div>
+          <label for="input-anulado-autoriza" class="block text-[11px] font-bold text-rose-300 uppercase mb-1">Avisado / autorizado por</label>
+          <input id="input-anulado-autoriza" type="text" placeholder="Ej: Operador AWP, Base, Cliente por tel..." class="w-full bg-slate-950 border border-rose-500/50 focus:border-rose-400 rounded-xl px-3 py-2.5 text-xs text-white focus:outline-none">
+        </div>
+        <div class="grid grid-cols-2 gap-2 pt-1">
+          <button id="btn-km-cero-anulado" type="button" class="bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200 font-bold py-2 px-2 rounded-xl text-[11px]">
+            0 km (sin desplazamiento)
+          </button>
+          <button id="btn-km-mantener-anulado" type="button" class="bg-slate-800 hover:bg-slate-700 border border-slate-600 text-amber-300 font-bold py-2 px-2 rounded-xl text-[11px]">
+            Mantener km de ruta
+          </button>
+        </div>
+      </div>
+
+      <!-- FOTO OPCIONAL DE PRUEBA (PARA RIS / FALLIDO / ANULADO) -->
+      <div id="panel-foto-opcional" class="hidden text-center pt-1">
+        <span id="lbl-foto-opcional" class="inline-block bg-slate-700/60 text-slate-300 text-[11px] font-bold uppercase px-2.5 py-0.5 rounded-full border border-slate-600 mb-2">
+          Foto prueba (Opcional)
+        </span>
+        <input type="file" id="input-cam-opcional" accept="image/*" capture="environment" class="hidden">
+        <button id="btn-foto-opcional" type="button" class="w-full bg-slate-800 hover:bg-slate-700 active:bg-slate-700 border border-slate-600 text-slate-200 font-bold py-3 rounded-xl flex items-center justify-center space-x-2 text-sm transition-all">
+          <i class="fa-solid fa-camera text-slate-300"></i>
+          <span id="txt-btn-opcional">Añadir foto de prueba (opcional)</span>
         </button>
       </div>
     </section>
@@ -206,6 +337,7 @@
               <span class="text-slate-500 font-bold">km</span>
             </div>
           </div>
+          <p id="hint-km" class="text-[11px] text-slate-500 mt-1"></p>
         </div>
         <div>
           <label for="input-notas" class="block text-xs font-semibold text-slate-400 uppercase mb-1">Notas para la Base</label>
@@ -215,22 +347,22 @@
     </section>
 
     <!-- BOTÓN FINALIZAR -->
-    <button id="btn-finalizar" type="button" class="w-full bg-emerald-600/30 text-white/40 font-black text-lg py-4 rounded-2xl shadow-xl flex items-center justify-center space-x-2 uppercase tracking-wide cursor-not-allowed pointer-events-none transition-all duration-300">
+    <button id="btn-finalizar" type="button" class="w-full bg-emerald-600/30 text-white/40 font-black text-lg py-4 rounded-2xl shadow-xl flex items-center justify-center space-x-2 uppercase tracking-wide cursor-not-allowed transition-all duration-300" disabled>
       <i class="fa-solid fa-lock"></i>
       <span id="txt-btn-finalizar">Haz foto entrega taller</span>
     </button>
 
-    <!-- TARJETA RESULTADO CON ENLACE PÚBLICO A FOTOS -->
+    <!-- TARJETA RESULTADO CON ENLACE CORTO A FOTOS -->
     <section id="panel-enlace-fotos" class="hidden bg-emerald-950/60 border-2 border-emerald-500 rounded-2xl p-4 space-y-3 shadow-xl">
       <div class="flex items-center space-x-2 text-emerald-400 font-black text-sm uppercase">
         <i class="fa-solid fa-folder-open text-lg"></i>
-        <span>Carpeta pública de fotos lista</span>
+        <span id="titulo-enlace-fotos">Fotos listas</span>
       </div>
-      <p class="text-xs text-slate-300">Enlace guardado en Google Sheets y listo para compartir con oficina, taller o cliente:</p>
+      <p id="desc-enlace-fotos" class="text-xs text-slate-300">Enlace guardado en Google Sheets y listo para compartir:</p>
       <div class="grid grid-cols-2 gap-2">
         <a id="link-abrir-drive" href="#" target="_blank" class="bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-2.5 px-3 rounded-xl text-xs flex items-center justify-center space-x-1.5 shadow">
           <i class="fa-solid fa-up-right-from-square"></i>
-          <span>Ver Fotos</span>
+          <span id="txt-link-abrir-drive">Ver Fotos</span>
         </a>
         <button id="btn-copiar-link-fotos" type="button" class="bg-slate-800 hover:bg-slate-700 text-emerald-300 border border-emerald-600/50 font-bold py-2.5 px-3 rounded-xl text-xs flex items-center justify-center space-x-1.5 shadow">
           <i class="fa-solid fa-link"></i>
@@ -243,28 +375,36 @@
 
   <!-- MODAL HISTORIAL -->
   <div id="modal-historial" class="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm hidden items-end sm:items-center justify-center p-0 sm:p-4">
-    <div class="bg-slate-900 border border-slate-700 w-full max-w-md rounded-t-2xl sm:rounded-2xl max-h-[85vh] flex flex-col shadow-2xl">
-      <div class="p-4 border-b border-slate-800 flex justify-between items-center">
+    <div class="bg-slate-900 border border-slate-700 w-full max-w-md rounded-t-2xl sm:rounded-2xl max-h-[88vh] flex flex-col shadow-2xl">
+      <div class="p-4 border-b border-slate-800 flex justify-between items-start gap-2">
         <div>
           <h3 class="font-black text-white text-base flex items-center space-x-2">
             <i class="fa-solid fa-clipboard-list text-amber-400"></i>
-            <span>Historial de Partes</span>
+            <span>Historial y Cierre del Día</span>
           </h3>
           <p id="subtitulo-contador" class="text-xs text-slate-400">Cargando...</p>
+          <p id="resumen-desglose" class="text-[11px] text-amber-300/90 mt-1 font-semibold"></p>
         </div>
-        <button id="btn-cerrar-historial" class="text-slate-400 hover:text-white text-xl p-1">
+        <button id="btn-cerrar-historial" type="button" class="text-slate-400 hover:text-white text-xl p-1">
           <i class="fa-solid fa-xmark"></i>
         </button>
       </div>
-      
+
+      <!-- Filtros -->
+      <div class="px-4 pt-3 pb-2 grid grid-cols-3 gap-1.5 border-b border-slate-800/80">
+        <button id="tab-hist-hoy" type="button" data-filtro="HOY" class="tab-hist py-1.5 rounded-lg text-xs font-bold border transition-all">Hoy</button>
+        <button id="tab-hist-todos" type="button" data-filtro="TODOS" class="tab-hist py-1.5 rounded-lg text-xs font-bold border transition-all">Todos</button>
+        <button id="tab-hist-incidencias" type="button" data-filtro="INCIDENCIAS" class="tab-hist py-1.5 rounded-lg text-xs font-bold border transition-all">RIS / Incid.</button>
+      </div>
+
       <div id="lista-partes-historial" class="p-4 overflow-y-auto space-y-2.5 flex-1 text-sm"></div>
 
       <div class="p-3 border-t border-slate-800 grid grid-cols-2 gap-2 bg-slate-900/90">
-        <button id="btn-copiar-resumen" class="bg-amber-600 hover:bg-amber-500 text-white font-bold py-2.5 px-3 rounded-xl text-xs flex items-center justify-center space-x-1.5 shadow">
+        <button id="btn-copiar-resumen" type="button" class="bg-amber-600 hover:bg-amber-500 text-white font-bold py-2.5 px-3 rounded-xl text-xs flex items-center justify-center space-x-1.5 shadow">
           <i class="fa-solid fa-copy"></i>
-          <span>Copiar Resumen</span>
+          <span>Copiar Cierre</span>
         </button>
-        <button id="btn-limpiar-historial" class="bg-slate-800 hover:bg-rose-900/60 text-slate-300 hover:text-rose-200 border border-slate-700 font-bold py-2.5 px-3 rounded-xl text-xs flex items-center justify-center space-x-1.5 shadow">
+        <button id="btn-limpiar-historial" type="button" class="bg-slate-800 hover:bg-rose-900/60 text-slate-300 hover:text-rose-200 border border-slate-700 font-bold py-2.5 px-3 rounded-xl text-xs flex items-center justify-center space-x-1.5 shadow">
           <i class="fa-solid fa-trash-can"></i>
           <span>Borrar Antiguos</span>
         </button>
@@ -280,7 +420,7 @@
           <i class="fa-solid fa-cloud text-emerald-400"></i>
           <span>Conexión Google Drive y Sheets</span>
         </h3>
-        <button id="btn-cerrar-config" class="text-slate-400 hover:text-white text-xl">
+        <button id="btn-cerrar-config" type="button" class="text-slate-400 hover:text-white text-xl">
           <i class="fa-solid fa-xmark"></i>
         </button>
       </div>
@@ -299,7 +439,7 @@
     </div>
   </div>
 
-  <!-- MODAL GUÍA RÁPIDA (PARA COMPAÑEROS) -->
+  <!-- MODAL GUÍA RÁPIDA -->
   <div id="modal-ayuda" class="fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm hidden items-center justify-center p-4">
     <div class="bg-slate-900 border border-slate-700 w-full max-w-md rounded-2xl p-5 space-y-4 shadow-2xl max-h-[85vh] overflow-y-auto">
       <div class="flex justify-between items-center border-b border-slate-800 pb-3">
@@ -307,17 +447,24 @@
           <i class="fa-solid fa-truck-pickup text-sky-400"></i>
           <span>Cómo usar Asistente de Ruta</span>
         </h3>
-        <button id="btn-cerrar-ayuda" class="text-slate-400 hover:text-white text-xl">
+        <button id="btn-cerrar-ayuda" type="button" class="text-slate-400 hover:text-white text-xl">
           <i class="fa-solid fa-xmark"></i>
         </button>
       </div>
-      <ol class="space-y-3 text-xs text-slate-300 list-decimal pl-4 leading-relaxed">
-        <li><b>Abre el enlace del parte:</b> Al pulsar el enlace del servicio, se rellenan solos matrícula, coche, avería, teléfono y direcciones.</li>
-        <li><b>Llama o avisa por WhatsApp:</b> Elige si llegas en <i>15 min</i>, <i>20 min</i> o <i>En unos min</i> y pulsa <i>Avisar por WhatsApp</i> para mandar el aviso sin guardar el número.</li>
-        <li><b>Daños previos (opcional):</b> Si el vehículo tiene golpes previos, añádelos pulsando <i>+ Añadir foto de daños / detalles</i>.</li>
-        <li><b>Cambio de destino real:</b> Si el cliente te manda otro taller por WhatsApp, cópialo y pulsa <i>Pegar ubicación</i>; o pulsa <i>Mi ubicación GPS</i> al llegar a descargar.</li>
-        <li><b>Cerrojo Entrega Taller:</b> Al dejar el coche en destino, haz la foto de entrega y revisa los kilómetros.</li>
-        <li><b>Finalizar Servicio:</b> Pulsa el botón verde. Las fotos se comprimen solas, se suben a Google Drive con enlace público y el parte queda apuntado en Google Sheets.</li>
+      <ol class="space-y-2.5 text-xs text-slate-300 list-decimal pl-4 leading-relaxed">
+        <li><b>Abre el enlace del parte:</b> se rellenan matrícula, coche, avería, teléfono y direcciones.</li>
+        <li><b>Avisa por WhatsApp:</b> elige <i>15 min</i>, <i>20 min</i> o <i>En unos min</i> y pulsa el botón verde.</li>
+        <li><b>Elige el resultado real:</b>
+          <ul class="list-disc pl-4 mt-1 space-y-1 text-slate-400">
+            <li><b>Taller / Destino:</b> exige foto de entrega.</li>
+            <li><b>Depósito Base:</b> fija Base Molina y exige foto en campa.</li>
+            <li><b>RIS:</b> elige tipo (Batería / Rueda / Otros), foto opcional y 0 km por defecto.</li>
+            <li><b>Fallido:</b> elige motivo, apunta quién lo autoriza y foto opcional de prueba.</li>
+            <li><b>Anulado:</b> para «se fue en camino» o cancelación en ruta, sin foto obligatoria.</li>
+          </ul>
+        </li>
+        <li><b>Fotos de daños previos:</b> usa la cámara o el icono de galería para añadir varias fotos.</li>
+        <li><b>Cierre del día:</b> abre <b>Partes</b> arriba a la derecha, deja seleccionado <b>Hoy</b> y pulsa <b>Copiar Cierre</b> para pasarlo a la hoja de la empresa.</li>
       </ol>
       <button id="btn-entendido-ayuda" type="button" class="w-full bg-sky-600 hover:bg-sky-500 text-white font-bold py-2.5 rounded-xl text-xs">
         Entendido
@@ -330,50 +477,100 @@
       const STORAGE_KEY = 'asistente_ruta_partes_semana';
       const STORAGE_SCRIPT_KEY = 'asistente_ruta_script_url';
 
+      const BASE_MOLINA = {
+        dir: 'Base Molina — Grúas La Variante',
+        pob: 'Ctra. de Fortuna km 12,5, 30500 Molina de Segura',
+        coords: '38.070834,-1.203166'
+      };
+
+      const NOMBRES_ESTADO = {
+        TRASLADO: 'Traslado Taller',
+        BASE: 'Depósito Base',
+        RIS: 'RIS',
+        FALLIDO: 'Fallido',
+        ANULADO: 'Anulado'
+      };
+
       function obtenerScriptUrl() {
         return (localStorage.getItem(STORAGE_SCRIPT_KEY) || '').trim();
       }
 
-      // Almacén en memoria de fotos comprimidas listas para subir
+      function escapeHtml(str) {
+        return String(str || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function obtenerFechaISOLocal(dateObj = new Date()) {
+        const y = dateObj.getFullYear();
+        const m = String(dateObj.getMonth() + 1).padStart(2, '0');
+        const d = String(dateObj.getDate()).padStart(2, '0');
+        return `${y}-${m}-${d}`;
+      }
+
+      function normalizarFechaISO(p) {
+        if (p && p.fechaISO && /^\d{4}-\d{2}-\d{2}$/.test(p.fechaISO)) return p.fechaISO;
+        if (p && p.fecha) {
+          const m = String(p.fecha).trim().match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
+          if (m) return `${m[3]}-${m[2].padStart(2, '0')}-${m[1].padStart(2, '0')}`;
+        }
+        return '';
+      }
+
+      function diasDesdeHoy(fechaISO) {
+        if (!fechaISO) return 0;
+        const hoy = new Date();
+        hoy.setHours(0, 0, 0, 0);
+        const f = new Date(fechaISO + 'T00:00:00');
+        if (isNaN(f.getTime())) return 0;
+        return Math.round((hoy.getTime() - f.getTime()) / (1000 * 60 * 60 * 24));
+      }
+
       const fotosCapturadas = {
         entrega: null,
+        opcional: null,
         extras: []
       };
 
-      // Compresor automático de fotos en el móvil (máx 1280px, calidad 0.72 -> ~250KB)
       function comprimirImagen(file, etiquetaNombre) {
         return new Promise((resolve, reject) => {
           const reader = new FileReader();
           reader.onload = (ev) => {
             const img = new Image();
             img.onload = () => {
-              const MAX_LADO = 1280;
-              let w = img.width;
-              let h = img.height;
-              if (w > h && w > MAX_LADO) {
-                h = Math.round((h * MAX_LADO) / w);
-                w = MAX_LADO;
-              } else if (h >= w && h > MAX_LADO) {
-                w = Math.round((w * MAX_LADO) / h);
-                h = MAX_LADO;
+              try {
+                const MAX_LADO = 1280;
+                let w = img.width;
+                let h = img.height;
+                if (w > h && w > MAX_LADO) {
+                  h = Math.round((h * MAX_LADO) / w);
+                  w = MAX_LADO;
+                } else if (h >= w && h > MAX_LADO) {
+                  w = Math.round((w * MAX_LADO) / h);
+                  h = MAX_LADO;
+                }
+                const canvas = document.createElement('canvas');
+                canvas.width = w;
+                canvas.height = h;
+                const ctx = canvas.getContext('2d');
+                ctx.drawImage(img, 0, 0, w, h);
+                const base64Comprimido = canvas.toDataURL('image/jpeg', 0.72);
+                resolve({ nombre: etiquetaNombre, base64: base64Comprimido });
+              } catch (errCanvas) {
+                reject(errCanvas);
               }
-              const canvas = document.createElement('canvas');
-              canvas.width = w;
-              canvas.height = h;
-              const ctx = canvas.getContext('2d');
-              ctx.drawImage(img, 0, 0, w, h);
-              const base64Comprimido = canvas.toDataURL('image/jpeg', 0.72);
-              resolve({ nombre: etiquetaNombre, base64: base64Comprimido });
             };
-            img.onerror = reject;
+            img.onerror = () => reject(new Error('No se pudo leer la imagen'));
             img.src = ev.target.result;
           };
-          reader.onerror = reject;
+          reader.onerror = () => reject(new Error('No se pudo abrir el archivo'));
           reader.readAsDataURL(file);
         });
       }
 
-      // 1. Lectura de parámetros de URL
       const params = new URLSearchParams(window.location.search);
       const expediente = (params.get('exp') || '---').trim();
       const matricula = (params.get('matricula') || params.get('mat') || '---').trim().toUpperCase();
@@ -404,16 +601,58 @@
       const coordsRec = (params.get('coords_rec') || params.get('rec_coord') || '').trim();
       const coordsEnt = (params.get('coords_ent') || params.get('ent_coord') || '').trim();
       const telRaw = (params.get('tel') || '').trim();
-      const kmUrl = (params.get('km') || '').trim();
+      const kmUrlRaw = (params.get('km') || '').trim().replace(',', '.');
 
-      // Estado dinámico de entrega (se actualiza si pegas ubicación o usas GPS)
       let dirEntActual = dirEnt;
       let pobEntActual = pobEnt;
       let coordsEntActual = coordsEnt;
       let urlEntActual = '';
       let entregaModificada = false;
 
+      let respaldoTaller = {
+        dir: dirEnt,
+        pob: pobEnt,
+        coords: coordsEnt,
+        url: '',
+        modificada: false
+      };
+
       let telLimpio9 = '';
+      let telParaHoja = telRaw;
+
+      let modoActual = 'TRASLADO';
+      let entregaDesbloqueada = false;
+      let servicioGuardado = false;
+      let risTipo = '';
+      let motivoFallido = '';
+      let motivoAnulado = '';
+      let kmRespaldo = kmUrlRaw;
+      let kmPuestoAutoPorRis = false;
+      let filtroHistorialActual = 'HOY';
+
+      const inputKm = document.getElementById('input-km');
+      const hintKm = document.getElementById('hint-km');
+      const inputNotas = document.getElementById('input-notas');
+      const btnFinalizar = document.getElementById('btn-finalizar');
+      const panelKmNotas = document.getElementById('panel-km-notas');
+      const panelRutaEntrega = document.getElementById('panel-ruta-entrega');
+      const panelEntrega = document.getElementById('panel-entrega');
+      const lblCerrojoEntrega = document.getElementById('lbl-cerrojo-entrega');
+      const panelRis = document.getElementById('panel-ris');
+      const panelFallido = document.getElementById('panel-fallido');
+      const panelAnulado = document.getElementById('panel-anulado');
+      const panelFotoOpcional = document.getElementById('panel-foto-opcional');
+      const lblFotoOpcional = document.getElementById('lbl-foto-opcional');
+      const badgeModoActual = document.getElementById('badge-modo-actual');
+      const headerBanner = document.getElementById('header-banner');
+      const headerTitle = document.getElementById('header-title');
+      const dotEstadoHeader = document.getElementById('dot-estado-header');
+
+      const inputRisDetalle = document.getElementById('input-ris-detalle');
+      const inputFallidoMotivo = document.getElementById('input-fallido-motivo');
+      const inputFallidoAutoriza = document.getElementById('input-fallido-autoriza');
+      const inputAnuladoMotivo = document.getElementById('input-anulado-motivo');
+      const inputAnuladoAutoriza = document.getElementById('input-anulado-autoriza');
 
       function obtenerTextoEntregaCompleto() {
         const base = pobEntActual ? `${dirEntActual} (${pobEntActual})` : dirEntActual;
@@ -423,18 +662,15 @@
         return base;
       }
 
-      function aplicarDestinoActualizado(nuevaDir, nuevaPob, nuevasCoords, nuevaUrl) {
-        dirEntActual = nuevaDir;
-        pobEntActual = nuevaPob;
-        coordsEntActual = nuevasCoords || '';
-        urlEntActual = nuevaUrl || '';
-        entregaModificada = true;
-
+      function pintarDestinoEnPantalla() {
         document.getElementById('val-dir-ent').innerText = dirEntActual;
         document.getElementById('val-pob-ent').innerText = pobEntActual || '---';
 
         const badge = document.getElementById('badge-ent-actualizado');
-        if (badge) badge.classList.remove('hidden');
+        if (badge) {
+          if (entregaModificada) badge.classList.remove('hidden');
+          else badge.classList.add('hidden');
+        }
 
         const btnMapsEnt = document.getElementById('btn-maps-ent');
         if (urlEntActual) {
@@ -443,12 +679,31 @@
           const query = coordsEntActual ? coordsEntActual : `${dirEntActual}, ${pobEntActual}`;
           btnMapsEnt.href = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(query)}`;
         }
+      }
 
-        // Actualizar también en el historial local si el expediente ya existe
-        if (expediente !== '---') {
+      function aplicarDestinoActualizado(nuevaDir, nuevaPob, nuevasCoords, nuevaUrl, esBasePreset = false) {
+        dirEntActual = nuevaDir;
+        pobEntActual = nuevaPob;
+        coordsEntActual = nuevasCoords || '';
+        urlEntActual = nuevaUrl || '';
+        entregaModificada = true;
+
+        if (!esBasePreset) {
+          respaldoTaller = {
+            dir: dirEntActual,
+            pob: pobEntActual,
+            coords: coordsEntActual,
+            url: urlEntActual,
+            modificada: true
+          };
+        }
+
+        pintarDestinoEnPantalla();
+
+        if (expediente !== '---' && !servicioGuardado) {
           let lista = obtenerHistorial();
           const index = lista.findIndex(p => p.expediente === expediente);
-          if (index >= 0) {
+          if (index >= 0 && lista[index].estado === 'Pendiente') {
             lista[index].entrega = obtenerTextoEntregaCompleto();
             localStorage.setItem(STORAGE_KEY, JSON.stringify(lista));
           }
@@ -459,15 +714,12 @@
         const texto = (rawTexto || '').trim();
         if (!texto) return false;
 
-        // 1. Detectar si contiene un enlace http/https (ej. ubicación compartida de WhatsApp o Google Maps)
         const matchUrl = texto.match(/https?:\/\/[^\s]+/i);
         const urlEncontrada = matchUrl ? matchUrl[0] : '';
 
-        // 2. Detectar si contiene coordenadas (lat, lng) en el texto o dentro de la URL
         const matchCoords = texto.match(/(-?\d{1,2}\.\d{4,})\s*,\s*(-?\d{1,3}\.\d{4,})/);
         const coordsEncontradas = matchCoords ? `${matchCoords[1]},${matchCoords[2]}` : '';
 
-        // 3. Extraer texto descriptivo quitando la URL
         const textoSinUrl = texto.replace(/https?:\/\/[^\s]+/gi, '').replace(/\s+/g, ' ').trim();
 
         let nuevaDir = '';
@@ -493,11 +745,288 @@
           nuevaUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(nuevaDir)}`;
         }
 
-        aplicarDestinoActualizado(nuevaDir, nuevaPob, coordsEncontradas, nuevaUrl);
+        aplicarDestinoActualizado(nuevaDir, nuevaPob, coordsEncontradas, nuevaUrl, modoActual === 'BASE');
         return true;
       }
 
-      if (params.toString() !== "") {
+      function obtenerResultadoMotivo() {
+        if (modoActual === 'RIS') {
+          const det = inputRisDetalle.value.trim();
+          return det ? `${risTipo} — ${det}` : risTipo;
+        }
+        if (modoActual === 'FALLIDO') {
+          const extra = inputFallidoMotivo.value.trim();
+          if (motivoFallido === 'Otro') return extra;
+          return extra ? `${motivoFallido} — ${extra}` : motivoFallido;
+        }
+        if (modoActual === 'ANULADO') {
+          const extra = inputAnuladoMotivo.value.trim();
+          if (motivoAnulado === 'Otro') return extra;
+          return extra ? `${motivoAnulado} — ${extra}` : motivoAnulado;
+        }
+        return '';
+      }
+
+      function obtenerAutorizadoPor() {
+        if (modoActual === 'FALLIDO') return inputFallidoAutoriza.value.trim();
+        if (modoActual === 'ANULADO') return inputAnuladoAutoriza.value.trim();
+        return '';
+      }
+
+      function setBotonFinalizarUI(iconoClass, texto, claseFondo, deshabilitado) {
+        btnFinalizar.disabled = deshabilitado;
+        btnFinalizar.className = `w-full font-black text-lg py-4 rounded-2xl shadow-xl flex items-center justify-center space-x-2 uppercase tracking-wide transition-all duration-300 ${claseFondo}`;
+        btnFinalizar.innerHTML = `<i class="${iconoClass}"></i><span id="txt-btn-finalizar">${escapeHtml(texto)}</span>`;
+      }
+
+      function actualizarEstadoBotonFinalizar() {
+        if (servicioGuardado) return;
+
+        if (modoActual === 'TRASLADO' || modoActual === 'BASE') {
+          const etiquetaFoto = modoActual === 'BASE' ? 'Haz foto depósito base' : 'Haz foto entrega taller';
+          if (entregaDesbloqueada) {
+            setBotonFinalizarUI(
+              'fa-solid fa-cloud-arrow-up',
+              modoActual === 'BASE' ? 'FINALIZAR DEPÓSITO BASE' : 'FINALIZAR Y SUBIR FOTOS',
+              modoActual === 'BASE'
+                ? 'bg-sky-600 active:bg-sky-700 text-white cursor-pointer'
+                : 'bg-emerald-600 active:bg-emerald-700 text-white cursor-pointer',
+              false
+            );
+          } else {
+            setBotonFinalizarUI(
+              'fa-solid fa-lock',
+              etiquetaFoto,
+              'bg-emerald-600/30 text-white/40 cursor-not-allowed',
+              true
+            );
+          }
+          return;
+        }
+
+        if (modoActual === 'RIS') {
+          const tieneTipo = Boolean(obtenerResultadoMotivo());
+          if (tieneTipo) {
+            setBotonFinalizarUI('fa-solid fa-wrench', 'FINALIZAR RIS', 'bg-cyan-600 active:bg-cyan-700 text-white cursor-pointer', false);
+          } else {
+            setBotonFinalizarUI('fa-solid fa-lock', 'Elige tipo de RIS', 'bg-cyan-600/30 text-white/40 cursor-not-allowed', true);
+          }
+          return;
+        }
+
+        if (modoActual === 'FALLIDO') {
+          const tieneMotivo = Boolean(obtenerResultadoMotivo());
+          if (tieneMotivo) {
+            setBotonFinalizarUI('fa-solid fa-triangle-exclamation', 'REGISTRAR FALLIDO', 'bg-amber-600 active:bg-amber-700 text-white cursor-pointer', false);
+          } else {
+            setBotonFinalizarUI('fa-solid fa-lock', 'Elige motivo del fallido', 'bg-amber-600/30 text-white/40 cursor-not-allowed', true);
+          }
+          return;
+        }
+
+        if (modoActual === 'ANULADO') {
+          const tieneMotivo = Boolean(obtenerResultadoMotivo());
+          if (tieneMotivo) {
+            setBotonFinalizarUI('fa-solid fa-ban', 'REGISTRAR ANULADO', 'bg-rose-600 active:bg-rose-700 text-white cursor-pointer', false);
+          } else {
+            setBotonFinalizarUI('fa-solid fa-lock', 'Elige motivo anulación', 'bg-rose-600/30 text-white/40 cursor-not-allowed', true);
+          }
+        }
+      }
+
+      function pintarChipsGrupo(selector, valorActivo, claseActiva) {
+        document.querySelectorAll(selector).forEach(btn => {
+          const activo = btn.dataset.val === valorActivo;
+          btn.className = btn.className.replace(/\b(bg-\S+|border-\S+|text-\S+)\b/g, '').trim();
+          if (activo) {
+            btn.className += ` ${claseActiva}`;
+          } else {
+            btn.className += ' bg-slate-950/70 border-slate-700 text-slate-300 hover:bg-slate-800';
+          }
+        });
+      }
+
+      function seleccionarModo(nuevoModo) {
+        if (servicioGuardado) return;
+        const modoAnterior = modoActual;
+        modoActual = nuevoModo;
+
+        const estilosActivos = {
+          TRASLADO: 'bg-emerald-600/25 border-emerald-400 text-emerald-200',
+          BASE: 'bg-sky-600/25 border-sky-400 text-sky-200',
+          RIS: 'bg-cyan-600/25 border-cyan-400 text-cyan-200',
+          FALLIDO: 'bg-amber-600/25 border-amber-400 text-amber-200',
+          ANULADO: 'bg-rose-600/25 border-rose-400 text-rose-200'
+        };
+        const estilosBadge = {
+          TRASLADO: 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40',
+          BASE: 'bg-sky-500/20 text-sky-300 border-sky-500/40',
+          RIS: 'bg-cyan-500/20 text-cyan-300 border-cyan-500/40',
+          FALLIDO: 'bg-amber-500/20 text-amber-300 border-amber-500/40',
+          ANULADO: 'bg-rose-500/20 text-rose-300 border-rose-500/40'
+        };
+
+        document.querySelectorAll('.btn-modo-servicio').forEach(btn => {
+          const m = btn.dataset.modo;
+          btn.className = btn.className.replace(/\b(bg-\S+|border-\S+|text-\S+)\b/g, '').trim();
+          if (m === modoActual) {
+            btn.className += ` ${estilosActivos[m]}`;
+          } else {
+            btn.className += ' bg-slate-950/70 border-slate-700 text-slate-400 hover:bg-slate-800';
+          }
+        });
+
+        badgeModoActual.innerText = NOMBRES_ESTADO[modoActual];
+        badgeModoActual.className = `text-[10px] font-black uppercase px-2 py-0.5 rounded-full border ${estilosBadge[modoActual]}`;
+
+        headerBanner.classList.remove('bg-slate-900', 'border-slate-800', 'bg-emerald-950', 'border-emerald-700', 'bg-sky-950', 'border-sky-700', 'bg-cyan-950', 'border-cyan-700', 'bg-amber-950', 'border-amber-700', 'bg-rose-950', 'border-rose-700');
+        dotEstadoHeader.classList.remove('bg-emerald-500', 'bg-sky-400', 'bg-cyan-400', 'bg-amber-400', 'bg-rose-500');
+
+        if (modoActual === 'TRASLADO') {
+          headerBanner.classList.add(entregaDesbloqueada ? 'bg-emerald-950' : 'bg-slate-900', entregaDesbloqueada ? 'border-emerald-700' : 'border-slate-800');
+          dotEstadoHeader.classList.add('bg-emerald-500');
+          headerTitle.innerText = entregaDesbloqueada ? 'ENTREGA EN DESTINO' : 'SERVICIO ACTIVO';
+        } else if (modoActual === 'BASE') {
+          headerBanner.classList.add('bg-sky-950', 'border-sky-700');
+          dotEstadoHeader.classList.add('bg-sky-400');
+          headerTitle.innerText = entregaDesbloqueada ? 'DEPÓSITO EN BASE' : 'CAMINO A BASE MOLINA';
+        } else if (modoActual === 'RIS') {
+          headerBanner.classList.add('bg-cyan-950', 'border-cyan-700');
+          dotEstadoHeader.classList.add('bg-cyan-400');
+          headerTitle.innerText = 'ASISTENCIA RIS (IN-SITU)';
+        } else if (modoActual === 'FALLIDO') {
+          headerBanner.classList.add('bg-amber-950', 'border-amber-700');
+          dotEstadoHeader.classList.add('bg-amber-400');
+          headerTitle.innerText = 'SERVICIO FALLIDO';
+        } else if (modoActual === 'ANULADO') {
+          headerBanner.classList.add('bg-rose-950', 'border-rose-700');
+          dotEstadoHeader.classList.add('bg-rose-500');
+          headerTitle.innerText = 'ANULADO / SE FUE';
+        }
+
+        const esArrastre = (modoActual === 'TRASLADO' || modoActual === 'BASE');
+        panelRutaEntrega.classList.toggle('hidden', !esArrastre);
+        panelEntrega.classList.toggle('hidden', !esArrastre);
+        panelRis.classList.toggle('hidden', modoActual !== 'RIS');
+        panelFallido.classList.toggle('hidden', modoActual !== 'FALLIDO');
+        panelAnulado.classList.toggle('hidden', modoActual !== 'ANULADO');
+        panelFotoOpcional.classList.toggle('hidden', esArrastre);
+
+        if (modoActual === 'BASE') {
+          dirEntActual = BASE_MOLINA.dir;
+          pobEntActual = BASE_MOLINA.pob;
+          coordsEntActual = BASE_MOLINA.coords;
+          urlEntActual = '';
+          entregaModificada = true;
+          pintarDestinoEnPantalla();
+          lblCerrojoEntrega.innerText = 'Cerrojo Depósito Base Molina (Obligatorio)';
+          if (!entregaDesbloqueada) document.getElementById('txt-btn-entrega').innerText = 'Foto depósito en base';
+        } else if (modoActual === 'TRASLADO') {
+          dirEntActual = respaldoTaller.dir;
+          pobEntActual = respaldoTaller.pob;
+          coordsEntActual = respaldoTaller.coords;
+          urlEntActual = respaldoTaller.url;
+          entregaModificada = respaldoTaller.modificada;
+          pintarDestinoEnPantalla();
+          lblCerrojoEntrega.innerText = 'Cerrojo Entrega Taller (Obligatorio)';
+          if (!entregaDesbloqueada) document.getElementById('txt-btn-entrega').innerText = 'Foto entrega taller';
+        }
+
+        if (modoActual === 'RIS') {
+          lblFotoOpcional.innerText = 'Foto RIS / prueba (Opcional)';
+          inputNotas.placeholder = 'Ej: Avisado cliente de acudir a taller para revisión...';
+          hintKm.innerText = 'En RIS suele ser 0 km; cámbialo si la compañía autoriza km.';
+          if (modoAnterior !== 'RIS') {
+            if (inputKm.value !== '' && inputKm.value !== '0') kmRespaldo = inputKm.value;
+            inputKm.value = '0';
+            kmPuestoAutoPorRis = true;
+          }
+          if (!risTipo) {
+            const textoAuto = `${averia} ${dirEnt} ${notas}`.toUpperCase();
+            if (/BATERIA|BATERÍA|PINZAS|ARRANQUE|CARGA/.test(textoAuto)) risTipo = '004 RIS: Batería';
+            else if (/RUEDA|PINCHAZO|NEUMATICO|NEUMÁTICO|BORDILLAZO/.test(textoAuto)) risTipo = '005 RIS: Rueda';
+            else risTipo = '006 RIS: Combustible / Otros';
+            pintarChipsGrupo('.chip-ris', risTipo, 'bg-cyan-600/30 border-cyan-400 text-cyan-100');
+          }
+        } else if (modoActual === 'FALLIDO') {
+          lblFotoOpcional.innerText = 'Foto prueba del lugar / fallo (Opcional)';
+          inputNotas.placeholder = 'Añade detalles del intento, testigos o incidencia...';
+          hintKm.innerText = 'Indica los km recorridos hasta el lugar (o 0 si no proceden).';
+          if (kmPuestoAutoPorRis && kmRespaldo !== '') {
+            inputKm.value = kmRespaldo;
+            kmPuestoAutoPorRis = false;
+          }
+        } else if (modoActual === 'ANULADO') {
+          lblFotoOpcional.innerText = 'Foto prueba (Opcional)';
+          inputNotas.placeholder = 'Ej: Iba llegando por la A-30 cuando avisó de que se fue...';
+          hintKm.innerText = 'Usa los botones rápidos de arriba para poner 0 km o mantener km de ruta.';
+          if (kmPuestoAutoPorRis && kmRespaldo !== '') {
+            inputKm.value = kmRespaldo;
+            kmPuestoAutoPorRis = false;
+          }
+        } else {
+          inputNotas.placeholder = 'Añade desviaciones, taller cerrado, incidencias...';
+          hintKm.innerText = '';
+          if (kmPuestoAutoPorRis && kmRespaldo !== '') {
+            inputKm.value = kmRespaldo;
+            kmPuestoAutoPorRis = false;
+          }
+        }
+
+        actualizarEstadoBotonFinalizar();
+      }
+
+      document.querySelectorAll('.btn-modo-servicio').forEach(btn => {
+        btn.addEventListener('click', () => seleccionarModo(btn.dataset.modo));
+      });
+
+      document.querySelectorAll('.chip-ris').forEach(btn => {
+        btn.addEventListener('click', () => {
+          risTipo = btn.dataset.val;
+          pintarChipsGrupo('.chip-ris', risTipo, 'bg-cyan-600/30 border-cyan-400 text-cyan-100');
+          actualizarEstadoBotonFinalizar();
+        });
+      });
+
+      document.querySelectorAll('.chip-fallido').forEach(btn => {
+        btn.addEventListener('click', () => {
+          motivoFallido = btn.dataset.val;
+          pintarChipsGrupo('.chip-fallido', motivoFallido, 'bg-amber-600/30 border-amber-400 text-amber-100');
+          if (motivoFallido === 'Otro') inputFallidoMotivo.focus();
+          actualizarEstadoBotonFinalizar();
+        });
+      });
+
+      document.querySelectorAll('.chip-anulado').forEach(btn => {
+        btn.addEventListener('click', () => {
+          motivoAnulado = btn.dataset.val;
+          pintarChipsGrupo('.chip-anulado', motivoAnulado, 'bg-rose-600/30 border-rose-400 text-rose-100');
+          if (motivoAnulado === 'Otro') inputAnuladoMotivo.focus();
+          actualizarEstadoBotonFinalizar();
+        });
+      });
+
+      [inputRisDetalle, inputFallidoMotivo, inputAnuladoMotivo].forEach(el => {
+        el.addEventListener('input', actualizarEstadoBotonFinalizar);
+      });
+
+      inputKm.addEventListener('input', () => {
+        kmPuestoAutoPorRis = false;
+        if (inputKm.value !== '') kmRespaldo = inputKm.value;
+      });
+
+      document.getElementById('btn-km-cero-anulado').addEventListener('click', () => {
+        if (inputKm.value !== '' && inputKm.value !== '0') kmRespaldo = inputKm.value;
+        inputKm.value = '0';
+        kmPuestoAutoPorRis = false;
+      });
+
+      document.getElementById('btn-km-mantener-anulado').addEventListener('click', () => {
+        inputKm.value = kmUrlRaw || kmRespaldo || '';
+        kmPuestoAutoPorRis = false;
+      });
+
+      if (params.toString() !== '') {
         document.getElementById('val-exp').innerText = 'EXP. ' + expediente;
         document.getElementById('val-poliza').innerText = 'PÓLIZA: ' + poliza;
         document.getElementById('val-cliente').innerText = cliente;
@@ -511,14 +1040,17 @@
 
         document.getElementById('val-dir-rec').innerText = dirRec;
         document.getElementById('val-pob-rec').innerText = pobRec;
-        document.getElementById('val-dir-ent').innerText = dirEntActual;
-        document.getElementById('val-pob-ent').innerText = pobEntActual;
-        
-        if (kmUrl) {
-          document.getElementById('input-km').value = kmUrl;
+        pintarDestinoEnPantalla();
+
+        if (kmUrlRaw) {
+          inputKm.value = kmUrlRaw;
         }
 
-        // Limpieza inteligente de teléfono (9 cifras sin +34) y selector de tiempo WhatsApp
+        const textoSugerencia = `${averia} ${dirEnt} ${notas}`.toUpperCase();
+        if (/\bRIS\b|IN-SITU|IN SITU|PINZAS|CAMBIAR RUEDA/.test(textoSugerencia)) {
+          document.getElementById('badge-sugerido-ris').classList.remove('hidden');
+        }
+
         const btnLlamar = document.getElementById('btn-llamar');
         const btnWhatsapp = document.getElementById('btn-whatsapp');
         const selectTiempoWa = document.getElementById('select-tiempo-wa');
@@ -526,8 +1058,8 @@
         function actualizarEnlaceWhatsapp() {
           if (telLimpio9.length < 9) return;
           const nombreActual = inputContacto.value.trim() || 'Conductor';
-          const tiempoElegido = selectTiempoWa ? selectTiempoWa.value : '15 minutos';
-          const textoWa = encodeURIComponent(`Hola ${nombreActual}, soy de la grúa. Llego a la dirección en unos ${tiempoElegido}.`);
+          const tiempoElegido = selectTiempoWa ? selectTiempoWa.value : 'en unos 15 minutos';
+          const textoWa = encodeURIComponent(`Hola ${nombreActual}, soy de la grúa. Llego a la dirección ${tiempoElegido}.`);
           btnWhatsapp.href = `https://wa.me/34${telLimpio9}?text=${textoWa}`;
         }
 
@@ -535,8 +1067,10 @@
         if (selectTiempoWa) selectTiempoWa.addEventListener('change', actualizarEnlaceWhatsapp);
 
         if (telRaw) {
-          const matchTelefono = telRaw.match(/[679]\d{8}/);
-          telLimpio9 = matchTelefono ? matchTelefono[0] : telRaw.replace(/\D/g, '').slice(-9);
+          const telCompacto = telRaw.replace(/[\s.-]+/g, '');
+          const matchesTel = telCompacto.match(/[679]\d{8}/g) || [];
+          telLimpio9 = matchesTel[0] || telRaw.replace(/\D/g, '').slice(-9);
+          telParaHoja = matchesTel.length > 0 ? matchesTel.join(' / ') : telRaw;
 
           if (telLimpio9.length >= 9) {
             btnLlamar.href = 'tel:+34' + telLimpio9;
@@ -552,31 +1086,44 @@
           if (selectTiempoWa) selectTiempoWa.classList.add('opacity-40', 'pointer-events-none');
         }
 
-        // Navegación GPS inicial
         const queryRec = coordsRec ? coordsRec : `${dirRec}, ${pobRec}`;
         document.getElementById('btn-maps-rec').href = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(queryRec)}`;
 
-        const queryEnt = coordsEntActual ? coordsEntActual : `${dirEntActual}, ${pobEntActual}`;
-        document.getElementById('btn-maps-ent').href = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(queryEnt)}`;
-
         if (expediente !== '---') {
-          guardarParteEnHistorial({
+          const existente = guardarParteEnHistorial({
             expediente,
             matricula,
             coche,
             cliente,
+            averia,
             contacto,
-            recogida: `${dirRec} (${pobRec})`,
+            recogida: pobRec ? `${dirRec} (${pobRec})` : dirRec,
             entrega: obtenerTextoEntregaCompleto(),
+            kilometros: kmUrlRaw,
             estado: 'Pendiente',
             fotosUrl: '',
+            motivo: '',
+            autorizadoPor: '',
             fecha: new Date().toLocaleDateString('es-ES'),
+            fechaISO: obtenerFechaISOLocal(),
             hora: new Date().toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' })
           });
+
+          if (existente && existente.estado && existente.estado !== 'Pendiente' && existente.estado !== 'Descargado') {
+            const banner = document.getElementById('banner-ya-enviado');
+            const txtYa = document.getElementById('txt-ya-enviado');
+            const linkYa = document.getElementById('link-ya-enviado');
+            txtYa.innerText = `Ya guardado como: ${existente.estado} (${existente.fecha || ''})`;
+            banner.classList.remove('hidden');
+            if (existente.fotosUrl) {
+              linkYa.href = existente.fotosUrl;
+              linkYa.innerText = existente.numFotos === 1 ? 'Ver foto' : 'Ver fotos';
+              linkYa.classList.remove('hidden');
+            }
+          }
         }
       }
 
-      // 1B. Controles para actualizar Destino / Taller (Pegar ubicación o GPS actual)
       const btnPegarEntrega = document.getElementById('btn-pegar-entrega');
       const btnGpsEntrega = document.getElementById('btn-gps-entrega');
       const txtBtnGpsEnt = document.getElementById('txt-btn-gps-ent');
@@ -592,9 +1139,7 @@
 
       btnEditarEntManual.addEventListener('click', () => {
         boxManualEntrega.classList.toggle('hidden');
-        if (!boxManualEntrega.classList.contains('hidden')) {
-          inputManualEntrega.focus();
-        }
+        if (!boxManualEntrega.classList.contains('hidden')) inputManualEntrega.focus();
       });
 
       btnAplicarManualEnt.addEventListener('click', () => {
@@ -620,7 +1165,6 @@
               return;
             }
           }
-          // Si el portapapeles está vacío o el navegador bloquea la lectura directa, abre la caja para pegar
           mostrarCajaManualEntrega();
         } catch (err) {
           mostrarCajaManualEntrega();
@@ -641,117 +1185,192 @@
             const lng = pos.coords.longitude.toFixed(6);
             const coordsStr = `${lat}, ${lng}`;
             const gpsMapsUrl = `https://www.google.com/maps?q=${lat},${lng}`;
-
             const esGenerico = /PENDIENTE|DETERMINAR|CONCRETAR|SIN DESTINO|Ubicación/i.test(dirEntActual);
             const nuevaDir = esGenerico ? 'Entrega real registrada por GPS' : dirEntActual;
             const nuevaPob = `GPS: ${coordsStr}`;
 
-            aplicarDestinoActualizado(nuevaDir, nuevaPob, `${lat},${lng}`, gpsMapsUrl);
+            aplicarDestinoActualizado(nuevaDir, nuevaPob, `${lat},${lng}`, gpsMapsUrl, modoActual === 'BASE');
             boxManualEntrega.classList.add('hidden');
 
             txtBtnGpsEnt.innerText = 'GPS fijado ✓';
             btnGpsEntrega.disabled = false;
-            setTimeout(() => {
-              txtBtnGpsEnt.innerText = 'Mi ubicación GPS';
-            }, 2500);
+            setTimeout(() => { txtBtnGpsEnt.innerText = 'Mi ubicación GPS'; }, 2500);
           },
-          (err) => {
+          () => {
             btnGpsEntrega.disabled = false;
             txtBtnGpsEnt.innerText = 'Mi ubicación GPS';
-            alert('No se pudo obtener la ubicación. Comprueba que tienes el GPS/Ubicación activado en el teléfono.');
+            alert('No se pudo obtener la ubicación. Comprueba que tienes el GPS activado.');
           },
           { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 }
         );
       });
 
-      // 2. Control de Fotos (Daños opcionales + Cerrojo Entrega)
       const btnExtras = document.getElementById('btn-fotos-extras');
       const inputCamExtras = document.getElementById('input-cam-extras');
+      const btnGaleria = document.getElementById('btn-fotos-galeria');
+      const inputCamGaleria = document.getElementById('input-cam-galeria');
       const btnEntrega = document.getElementById('btn-foto-entrega');
       const inputCamEntrega = document.getElementById('input-cam-entrega');
-      const btnFinalizar = document.getElementById('btn-finalizar');
-      const panelKmNotas = document.getElementById('panel-km-notas');
+      const btnOpcional = document.getElementById('btn-foto-opcional');
+      const inputCamOpcional = document.getElementById('input-cam-opcional');
 
-      let entregaDesbloqueada = false;
+      async function procesarExtras(fileList) {
+        if (!fileList || fileList.length === 0) return;
+        const txtExtras = document.getElementById('txt-btn-extras');
+        txtExtras.innerText = 'Procesando fotos...';
+        let fallos = 0;
+        for (let i = 0; i < fileList.length; i++) {
+          try {
+            const num = fotosCapturadas.extras.length + 1;
+            const comp = await comprimirImagen(fileList[i], `01_Dano_Detalle_${num}_${matricula}`);
+            fotosCapturadas.extras.push(comp);
+          } catch (e) {
+            fallos++;
+          }
+        }
+        txtExtras.innerText = `Foto daños / detalles (${fotosCapturadas.extras.length})`;
+        if (fallos > 0) {
+          alert(`No se pudo procesar ${fallos} foto(s). Prueba de nuevo.`);
+        }
+      }
 
-      // Fotos adicionales de daños
       btnExtras.addEventListener('click', () => inputCamExtras.click());
       inputCamExtras.addEventListener('change', async () => {
-        if (inputCamExtras.files && inputCamExtras.files.length > 0) {
-          document.getElementById('txt-btn-extras').innerText = "Procesando fotos...";
-          for (let i = 0; i < inputCamExtras.files.length; i++) {
-            const num = fotosCapturadas.extras.length + 1;
-            const comp = await comprimirImagen(inputCamExtras.files[i], `01_Dano_Detalle_${num}_${matricula}`);
-            fotosCapturadas.extras.push(comp);
-          }
-          document.getElementById('txt-btn-extras').innerText = `+ Añadir foto de daños / detalles (${fotosCapturadas.extras.length})`;
-        }
+        try { await procesarExtras(inputCamExtras.files); }
+        finally { inputCamExtras.value = ''; }
+      });
+
+      btnGaleria.addEventListener('click', () => inputCamGaleria.click());
+      inputCamGaleria.addEventListener('change', async () => {
+        try { await procesarExtras(inputCamGaleria.files); }
+        finally { inputCamGaleria.value = ''; }
       });
 
       function desbloquearEntrega() {
-        if (entregaDesbloqueada) return;
         entregaDesbloqueada = true;
-
-        document.getElementById('txt-btn-entrega').innerText = "Descargado ✓";
+        document.getElementById('txt-btn-entrega').innerText = modoActual === 'BASE' ? 'Foto depósito lista ✓' : 'Descargado ✓';
         btnEntrega.classList.remove('bg-slate-800', 'border-slate-600');
         btnEntrega.classList.add('bg-emerald-700', 'border-emerald-500');
 
-        const header = document.getElementById('header-banner');
-        header.classList.remove('bg-slate-900', 'border-slate-800');
-        header.classList.add('bg-emerald-950', 'border-emerald-700');
-        document.getElementById('header-title').innerText = "ENTREGA EN DESTINO";
-
-        btnFinalizar.classList.remove('bg-emerald-600/30', 'text-white/40', 'cursor-not-allowed', 'pointer-events-none');
-        btnFinalizar.classList.add('bg-emerald-600', 'text-white', 'cursor-pointer');
-        document.getElementById('txt-btn-finalizar').innerText = "FINALIZAR Y SUBIR FOTOS";
-        
-        const iconLock = btnFinalizar.querySelector('i');
-        if (iconLock) {
-          iconLock.classList.remove('fa-lock');
-          iconLock.classList.add('fa-cloud-arrow-up');
+        if (modoActual === 'TRASLADO') {
+          headerBanner.classList.remove('bg-slate-900', 'border-slate-800');
+          headerBanner.classList.add('bg-emerald-950', 'border-emerald-700');
+          headerTitle.innerText = 'ENTREGA EN DESTINO';
+        } else if (modoActual === 'BASE') {
+          headerTitle.innerText = 'DEPÓSITO EN BASE';
         }
 
-        actualizarEstadoParte(expediente, 'Descargado');
+        actualizarEstadoParte(expediente, { estado: 'Descargado' });
+        actualizarEstadoBotonFinalizar();
       }
 
       btnEntrega.addEventListener('click', () => inputCamEntrega.click());
       inputCamEntrega.addEventListener('change', async () => {
-        if (inputCamEntrega.files && inputCamEntrega.files.length > 0) {
-          document.getElementById('txt-btn-entrega').innerText = "Procesando foto...";
-          fotosCapturadas.entrega = await comprimirImagen(inputCamEntrega.files[0], '02_Entrega_' + matricula);
+        if (!inputCamEntrega.files || inputCamEntrega.files.length === 0) return;
+        const txtEntrega = document.getElementById('txt-btn-entrega');
+        const textoPrevio = txtEntrega.innerText;
+        txtEntrega.innerText = 'Procesando foto...';
+        try {
+          fotosCapturadas.entrega = await comprimirImagen(inputCamEntrega.files[0], `02_Entrega_${matricula}`);
           desbloquearEntrega();
+        } catch (e) {
+          txtEntrega.innerText = textoPrevio;
+          alert('No se pudo procesar la foto de entrega. Inténtalo de nuevo.');
+        } finally {
+          inputCamEntrega.value = '';
         }
       });
 
-      // 3. Envío a Google Drive + Google Sheets
+      btnOpcional.addEventListener('click', () => inputCamOpcional.click());
+      inputCamOpcional.addEventListener('change', async () => {
+        if (!inputCamOpcional.files || inputCamOpcional.files.length === 0) return;
+        const txtOpc = document.getElementById('txt-btn-opcional');
+        const textoPrevio = txtOpc.innerText;
+        txtOpc.innerText = 'Procesando foto...';
+        try {
+          fotosCapturadas.opcional = await comprimirImagen(inputCamOpcional.files[0], `02_Prueba_${modoActual}_${matricula}`);
+          txtOpc.innerText = 'Foto de prueba añadida ✓';
+          btnOpcional.classList.remove('bg-slate-800', 'border-slate-600');
+          btnOpcional.classList.add('bg-emerald-700/80', 'border-emerald-500');
+        } catch (e) {
+          txtOpc.innerText = textoPrevio;
+          alert('No se pudo procesar la foto de prueba.');
+        } finally {
+          inputCamOpcional.value = '';
+        }
+      });
+
       btnFinalizar.addEventListener('click', async () => {
-        if (btnFinalizar.disabled || btnFinalizar.classList.contains('pointer-events-none')) return;
+        if (btnFinalizar.disabled || servicioGuardado) return;
 
         const scriptUrl = obtenerScriptUrl();
         const ahora = new Date();
         const fechaStr = ahora.toLocaleDateString('es-ES');
+        const fechaISO = obtenerFechaISOLocal(ahora);
         const horaStr = ahora.toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' });
-        const kmFinal = document.getElementById('input-km').value;
-        const obsFinal = document.getElementById('input-notas').value;
+        const kmFinal = inputKm.value.trim().replace(',', '.');
+        const estadoTexto = NOMBRES_ESTADO[modoActual];
+        const motivoFinal = obtenerResultadoMotivo();
+        const autorizadoPor = obtenerAutorizadoPor();
+        const contactoFinal = document.getElementById('val-contacto').value.trim() || contacto;
 
-        // Si el usuario no ha configurado nube, guarda en local sin fallar
+        let obsFinal = inputNotas.value.trim();
+        if (modoActual === 'BASE' && respaldoTaller.dir && !/BASE MOLINA|CONCRETAR|DETERMINAR|PENDIENTE/i.test(respaldoTaller.dir)) {
+          const marcaTaller = `[Destino ficha: ${respaldoTaller.dir}]`;
+          if (!obsFinal.includes(marcaTaller)) obsFinal = obsFinal ? `${obsFinal} | ${marcaTaller}` : marcaTaller;
+        }
+
+        let entregaFinal = '';
+        if (modoActual === 'TRASLADO' || modoActual === 'BASE') {
+          entregaFinal = obtenerTextoEntregaCompleto();
+        } else if (modoActual === 'RIS') {
+          entregaFinal = `${motivoFinal || 'RIS'} (in-situ)`;
+        } else if (modoActual === 'FALLIDO') {
+          entregaFinal = `FALLIDO — ${motivoFinal}`;
+        } else if (modoActual === 'ANULADO') {
+          entregaFinal = `ANULADO — ${motivoFinal}`;
+        }
+
+        const listaFotosEnvio = [];
+        if (fotosCapturadas.extras.length > 0) listaFotosEnvio.push(...fotosCapturadas.extras);
+        if ((modoActual === 'TRASLADO' || modoActual === 'BASE') && fotosCapturadas.entrega) {
+          listaFotosEnvio.push(fotosCapturadas.entrega);
+        }
+        if ((modoActual === 'RIS' || modoActual === 'FALLIDO' || modoActual === 'ANULADO') && fotosCapturadas.opcional) {
+          listaFotosEnvio.push(fotosCapturadas.opcional);
+        }
+
         if (!scriptUrl) {
-          actualizarEstadoParte(expediente, 'Finalizado (Local)');
-          btnFinalizar.classList.remove('bg-emerald-600');
-          btnFinalizar.classList.add('bg-slate-900', 'border-2', 'border-emerald-500', 'text-emerald-400');
-          btnFinalizar.innerHTML = '<i class="fa-solid fa-check-double mr-2"></i><span>GUARDADO EN MÓVIL (SIN NUBE) ✓</span>';
+          servicioGuardado = true;
+          actualizarEstadoParte(expediente, {
+            estado: `${estadoTexto} (Local)`,
+            entrega: entregaFinal,
+            kilometros: kmFinal,
+            motivo: motivoFinal,
+            autorizadoPor: autorizadoPor,
+            notasBase: obsFinal,
+            cliente,
+            averia,
+            fecha: fechaStr,
+            fechaISO,
+            hora: horaStr
+          });
+          setBotonFinalizarUI(
+            'fa-solid fa-check-double text-emerald-400',
+            `GUARDADO LOCAL (${estadoTexto}) ✓`,
+            'bg-slate-900 border-2 border-emerald-500 text-emerald-400 cursor-default',
+            true
+          );
           panelKmNotas.classList.add('opacity-40', 'pointer-events-none');
           return;
         }
 
-        btnFinalizar.disabled = true;
-        btnFinalizar.classList.remove('bg-emerald-600', 'cursor-pointer');
-        btnFinalizar.classList.add('bg-amber-600', 'cursor-not-allowed', 'opacity-90');
-        btnFinalizar.innerHTML = '<i class="fa-solid fa-spinner fa-spin mr-2"></i><span>SUBIENDO FOTOS A DRIVE...</span>';
-
-        const listaFotosEnvio = [];
-        if (fotosCapturadas.extras.length > 0) listaFotosEnvio.push(...fotosCapturadas.extras);
-        if (fotosCapturadas.entrega) listaFotosEnvio.push(fotosCapturadas.entrega);
+        setBotonFinalizarUI(
+          'fa-solid fa-spinner fa-spin',
+          listaFotosEnvio.length > 0 ? 'SUBIENDO PARTE Y FOTOS...' : 'GUARDANDO EN GOOGLE SHEETS...',
+          'bg-amber-600 text-white cursor-not-allowed opacity-90',
+          true
+        );
 
         const datosServicio = {
           fecha: fechaStr,
@@ -763,12 +1382,15 @@
           matricula: matricula,
           averia: averia,
           notas: notas,
-          contacto: document.getElementById('val-contacto').value.trim() || contacto,
-          telefono: telLimpio9 || telRaw,
-          recogida: `${dirRec} (${pobRec})`,
-          entrega: obtenerTextoEntregaCompleto(),
+          contacto: contactoFinal,
+          telefono: telParaHoja,
+          recogida: pobRec ? `${dirRec} (${pobRec})` : dirRec,
+          entrega: entregaFinal,
           kilometros: kmFinal,
           observacionesBase: obsFinal,
+          estado: estadoTexto,
+          motivo: motivoFinal,
+          autorizadoPor: autorizadoPor,
           fotos: listaFotosEnvio
         };
 
@@ -782,23 +1404,48 @@
           const resultado = await respuesta.json();
 
           if (resultado.status === 'success') {
-            btnFinalizar.classList.remove('bg-amber-600');
-            btnFinalizar.classList.add('bg-slate-900', 'border-2', 'border-emerald-500', 'text-emerald-400');
-            btnFinalizar.innerHTML = '<i class="fa-solid fa-check-double text-emerald-400 mr-2"></i><span>SERVICIO Y FOTOS GUARDADOS ✓</span>';
+            servicioGuardado = true;
+            setBotonFinalizarUI(
+              'fa-solid fa-check-double text-emerald-400',
+              `${estadoTexto.toUpperCase()} GUARDADO ✓`,
+              'bg-slate-900 border-2 border-emerald-500 text-emerald-400 cursor-default',
+              true
+            );
             panelKmNotas.classList.add('opacity-40', 'pointer-events-none');
+            document.querySelectorAll('.btn-modo-servicio').forEach(b => { b.disabled = true; b.classList.add('opacity-60'); });
 
-            actualizarEstadoParte(expediente, 'Finalizado', resultado.fotosUrl || '');
+            actualizarEstadoParte(expediente, {
+              estado: estadoTexto,
+              entrega: entregaFinal,
+              kilometros: kmFinal,
+              motivo: motivoFinal,
+              autorizadoPor: autorizadoPor,
+              notasBase: obsFinal,
+              fotosUrl: resultado.fotosUrl || '',
+              numFotos: resultado.numFotos || 0,
+              cliente,
+              averia,
+              fecha: fechaStr,
+              fechaISO,
+              hora: horaStr
+            });
 
             if (resultado.fotosUrl) {
-              const panelEnlace = document.getElementById('panel-enlace-fotos');
-              const linkDrive = document.getElementById('link-abrir-drive');
-              const btnCopiarLink = document.getElementById('btn-copiar-link-fotos');
-              linkDrive.href = resultado.fotosUrl;
-              panelEnlace.classList.remove('hidden');
+              const esUna = resultado.numFotos === 1;
+              document.getElementById('titulo-enlace-fotos').innerText = esUna
+                ? 'Foto guardada y lista'
+                : `Carpeta de fotos lista (${resultado.numFotos})`;
+              document.getElementById('desc-enlace-fotos').innerText = esUna
+                ? 'Enlace directo a la foto guardado en Google Sheets:'
+                : 'Enlace a la carpeta guardado en Google Sheets:';
+              document.getElementById('txt-link-abrir-drive').innerText = esUna ? 'Ver Foto' : 'Ver Fotos';
+              document.getElementById('link-abrir-drive').href = resultado.fotosUrl;
+              document.getElementById('panel-enlace-fotos').classList.remove('hidden');
 
+              const btnCopiarLink = document.getElementById('btn-copiar-link-fotos');
               btnCopiarLink.onclick = () => {
                 navigator.clipboard.writeText(resultado.fotosUrl).then(() => {
-                  btnCopiarLink.innerHTML = '<i class="fa-solid fa-check"></i><span>¡Enlace Copiado!</span>';
+                  btnCopiarLink.innerHTML = '<i class="fa-solid fa-check"></i><span>¡Copiado!</span>';
                   setTimeout(() => {
                     btnCopiarLink.innerHTML = '<i class="fa-solid fa-link"></i><span>Copiar Enlace</span>';
                   }, 2500);
@@ -809,22 +1456,23 @@
             throw new Error(resultado.message || 'Error en Apps Script');
           }
         } catch (err) {
-          btnFinalizar.disabled = false;
-          btnFinalizar.classList.remove('bg-amber-600', 'cursor-not-allowed', 'opacity-90');
-          btnFinalizar.classList.add('bg-rose-600', 'cursor-pointer');
-          btnFinalizar.innerHTML = '<i class="fa-solid fa-triangle-exclamation mr-2"></i><span>REINTENTAR SUBIDA</span>';
+          setBotonFinalizarUI(
+            'fa-solid fa-triangle-exclamation',
+            'REINTENTAR ENVÍO',
+            'bg-rose-600 active:bg-rose-700 text-white cursor-pointer',
+            false
+          );
+          alert('No se pudo guardar en la nube. Revisa conexión e inténtalo de nuevo.\n' + (err.message || ''));
         }
       });
 
-      // 4. Gestión de Configuración Nube y Ayuda
       const modalConfig = document.getElementById('modal-config');
       const inputScriptUrl = document.getElementById('input-script-url');
       const dotNube = document.getElementById('dot-nube');
       const bannerSinNube = document.getElementById('banner-sin-nube');
 
       function refrescarEstadoNube() {
-        const url = obtenerScriptUrl();
-        if (url) {
+        if (obtenerScriptUrl()) {
           dotNube.classList.remove('bg-rose-500');
           dotNube.classList.add('bg-emerald-500');
           bannerSinNube.classList.add('hidden');
@@ -850,11 +1498,8 @@
 
       document.getElementById('btn-guardar-config').addEventListener('click', () => {
         const val = inputScriptUrl.value.trim();
-        if (val) {
-          localStorage.setItem(STORAGE_SCRIPT_KEY, val);
-        } else {
-          localStorage.removeItem(STORAGE_SCRIPT_KEY);
-        }
+        if (val) localStorage.setItem(STORAGE_SCRIPT_KEY, val);
+        else localStorage.removeItem(STORAGE_SCRIPT_KEY);
         refrescarEstadoNube();
         modalConfig.classList.add('hidden');
         modalConfig.classList.remove('flex');
@@ -872,9 +1517,6 @@
         });
       });
 
-      refrescarEstadoNube();
-
-      // 5. Historial Local (localStorage)
       function obtenerHistorial() {
         try {
           return JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
@@ -887,22 +1529,36 @@
         let lista = obtenerHistorial();
         const index = lista.findIndex(p => p.expediente === nuevoParte.expediente && p.expediente !== '---');
         if (index >= 0) {
-          lista[index] = { ...lista[index], ...nuevoParte };
+          const prev = lista[index];
+          const yaCerrado = prev.estado && prev.estado !== 'Pendiente';
+          if (yaCerrado) {
+            lista[index] = {
+              ...prev,
+              cliente: prev.cliente || nuevoParte.cliente,
+              averia: prev.averia || nuevoParte.averia,
+              fechaISO: normalizarFechaISO(prev) || nuevoParte.fechaISO
+            };
+          } else {
+            lista[index] = { ...prev, ...nuevoParte, entrega: prev.entrega || nuevoParte.entrega };
+          }
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(lista));
+          actualizarContadorBadge();
+          return lista[index];
         } else {
           lista.unshift(nuevoParte);
+          if (lista.length > 150) lista = lista.slice(0, 150);
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(lista));
+          actualizarContadorBadge();
+          return nuevoParte;
         }
-        if (lista.length > 150) lista = lista.slice(0, 150);
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(lista));
-        actualizarContadorBadge();
       }
 
-      function actualizarEstadoParte(numExp, estado, fotosUrl = '') {
+      function actualizarEstadoParte(numExp, cambios) {
         if (!numExp || numExp === '---') return;
         let lista = obtenerHistorial();
         const index = lista.findIndex(p => p.expediente === numExp);
         if (index >= 0) {
-          lista[index].estado = estado;
-          if (fotosUrl) lista[index].fotosUrl = fotosUrl;
+          lista[index] = { ...lista[index], ...cambios };
           localStorage.setItem(STORAGE_KEY, JSON.stringify(lista));
           actualizarContadorBadge();
         }
@@ -910,47 +1566,109 @@
 
       function actualizarContadorBadge() {
         const lista = obtenerHistorial();
+        const hoyISO = obtenerFechaISOLocal();
+        const deHoy = lista.filter(p => normalizarFechaISO(p) === hoyISO).length;
         const badge = document.getElementById('badge-contador-semana');
-        if (badge) badge.innerText = `Partes (${lista.length})`;
+        if (badge) badge.innerText = deHoy > 0 ? `Hoy (${deHoy})` : `Partes (${lista.length})`;
+      }
+
+      function filtrarListaHistorial(lista, filtro) {
+        const hoyISO = obtenerFechaISOLocal();
+        if (filtro === 'HOY') return lista.filter(p => normalizarFechaISO(p) === hoyISO);
+        if (filtro === 'INCIDENCIAS') return lista.filter(p => /RIS|Fallido|Anulado/i.test(p.estado || ''));
+        return lista;
+      }
+
+      function calcularDesglose(lista) {
+        const counts = { traslados: 0, base: 0, ris: 0, fallidos: 0, anulados: 0, pendientes: 0 };
+        lista.forEach(p => {
+          const st = (p.estado || '').toUpperCase();
+          if (st.startsWith('TRASLADO') || st.startsWith('FINALIZADO')) counts.traslados++;
+          else if (st.startsWith('DEPÓSITO') || st.startsWith('DEPOSITO')) counts.base++;
+          else if (st.startsWith('RIS')) counts.ris++;
+          else if (st.startsWith('FALLIDO')) counts.fallidos++;
+          else if (st.startsWith('ANULADO')) counts.anulados++;
+          else counts.pendientes++;
+        });
+        return counts;
+      }
+
+      function claseBadgeEstado(estado) {
+        const st = (estado || '').toUpperCase();
+        if (st.startsWith('TRASLADO') || st.startsWith('FINALIZADO')) return 'text-emerald-300 bg-emerald-950/70 border-emerald-700';
+        if (st.startsWith('DEPÓSITO') || st.startsWith('DEPOSITO')) return 'text-sky-300 bg-sky-950/70 border-sky-700';
+        if (st.startsWith('RIS')) return 'text-cyan-300 bg-cyan-950/70 border-cyan-700';
+        if (st.startsWith('FALLIDO')) return 'text-amber-300 bg-amber-950/70 border-amber-700';
+        if (st.startsWith('ANULADO')) return 'text-rose-300 bg-rose-950/70 border-rose-700';
+        return 'text-slate-300 bg-slate-800 border-slate-600';
       }
 
       const modalHistorial = document.getElementById('modal-historial');
       const listaContenedor = document.getElementById('lista-partes-historial');
       const subtituloContador = document.getElementById('subtitulo-contador');
+      const resumenDesglose = document.getElementById('resumen-desglose');
 
       function renderizarHistorial() {
-        const lista = obtenerHistorial();
-        subtituloContador.innerText = `${lista.length} servicios registrados en este móvil`;
+        const listaTotal = obtenerHistorial();
+        const lista = filtrarListaHistorial(listaTotal, filtroHistorialActual);
+        const c = calcularDesglose(lista);
+
+        document.querySelectorAll('.tab-hist').forEach(btn => {
+          const act = btn.dataset.filtro === filtroHistorialActual;
+          btn.className = `tab-hist py-1.5 rounded-lg text-xs font-bold border transition-all ${
+            act
+              ? 'bg-amber-500/20 border-amber-400 text-amber-200'
+              : 'bg-slate-950/60 border-slate-700 text-slate-400 hover:bg-slate-800'
+          }`;
+        });
+
+        const etiquetaFiltro = filtroHistorialActual === 'HOY' ? 'hoy' : (filtroHistorialActual === 'INCIDENCIAS' ? 'en RIS / incidencias' : 'en total');
+        subtituloContador.innerText = `${lista.length} servicios ${etiquetaFiltro} (${listaTotal.length} en el móvil)`;
+        resumenDesglose.innerText = `${c.traslados} Traslados · ${c.base} Base · ${c.ris} RIS · ${c.fallidos} Fallidos · ${c.anulados} Anulados` + (c.pendientes ? ` · ${c.pendientes} Pend.` : '');
         listaContenedor.innerHTML = '';
 
         if (lista.length === 0) {
-          listaContenedor.innerHTML = '<p class="text-slate-500 text-center py-6">No hay partes guardados todavía.</p>';
+          listaContenedor.innerHTML = '<p class="text-slate-500 text-center py-6">No hay partes en este filtro.</p>';
           return;
         }
 
         lista.forEach(p => {
-          const esFin = p.estado.startsWith('Finalizado');
-          const colorEstado = esFin ? 'text-emerald-400 bg-emerald-950/60 border-emerald-800' : 'text-amber-400 bg-amber-950/60 border-amber-800';
+          const colorEstado = claseBadgeEstado(p.estado);
           const enlaceHtml = p.fotosUrl
-            ? `<a href="${p.fotosUrl}" target="_blank" class="inline-flex items-center space-x-1 text-[11px] text-sky-400 underline mt-1"><i class="fa-solid fa-images"></i><span>Ver carpeta de fotos</span></a>`
+            ? `<a href="${escapeHtml(p.fotosUrl)}" target="_blank" class="inline-flex items-center space-x-1 text-[11px] text-sky-400 underline mt-1"><i class="fa-solid fa-images"></i><span>${p.numFotos === 1 ? 'Ver foto' : 'Ver fotos'}</span></a>`
             : '';
+          const metaExtra = [];
+          if (p.motivo) metaExtra.push(p.motivo);
+          if (p.autorizadoPor) metaExtra.push(`Autoriza: ${p.autorizadoPor}`);
+          const metaHtml = metaExtra.length > 0
+            ? `<p class="text-[11px] text-amber-300/90 mt-0.5 truncate">${escapeHtml(metaExtra.join(' · '))}</p>`
+            : '';
+
           const item = document.createElement('div');
           item.className = 'bg-slate-800/80 border border-slate-700 rounded-xl p-3 flex justify-between items-start space-x-2';
           item.innerHTML = `
             <div class="flex-1 min-w-0">
               <div class="flex items-center space-x-2">
-                <span class="font-mono font-bold text-white text-xs">${p.matricula}</span>
-                <span class="text-[10px] text-slate-400">${p.fecha} ${p.hora || ''}</span>
+                <span class="font-mono font-bold text-white text-xs">${escapeHtml(p.matricula)}</span>
+                <span class="text-[10px] text-slate-400">${escapeHtml(p.fecha)} ${escapeHtml(p.hora || '')}</span>
               </div>
-              <p class="text-xs font-semibold text-slate-200 truncate mt-0.5">${p.coche}</p>
-              <p class="text-[11px] text-slate-400 truncate">Exp: ${p.expediente}</p>
+              <p class="text-xs font-semibold text-slate-200 truncate mt-0.5">${escapeHtml(p.coche)}</p>
+              <p class="text-[11px] text-slate-400 truncate">Exp: ${escapeHtml(p.expediente)}${p.cliente ? ' · ' + escapeHtml(p.cliente) : ''}</p>
+              ${metaHtml}
               ${enlaceHtml}
             </div>
-            <span class="text-[10px] font-bold px-2 py-0.5 rounded border ${colorEstado} uppercase shrink-0">${p.estado}</span>
+            <span class="text-[10px] font-bold px-2 py-0.5 rounded border ${colorEstado} uppercase shrink-0">${escapeHtml(p.estado)}</span>
           `;
           listaContenedor.appendChild(item);
         });
       }
+
+      document.querySelectorAll('.tab-hist').forEach(btn => {
+        btn.addEventListener('click', () => {
+          filtroHistorialActual = btn.dataset.filtro;
+          renderizarHistorial();
+        });
+      });
 
       document.getElementById('btn-abrir-historial').addEventListener('click', () => {
         renderizarHistorial();
@@ -965,33 +1683,68 @@
 
       const btnCopiarResumen = document.getElementById('btn-copiar-resumen');
       btnCopiarResumen.addEventListener('click', () => {
-        const lista = obtenerHistorial();
+        const lista = filtrarListaHistorial(obtenerHistorial(), filtroHistorialActual);
         if (lista.length === 0) {
-          alert('No hay partes para copiar');
+          alert('No hay partes en esta vista para copiar.');
           return;
         }
-        let texto = `📋 RESUMEN DE SERVICIOS REALIZADOS (${lista.length}):\n\n`;
-        lista.forEach((p, i) => {
-          texto += `${i + 1}. [${p.fecha}] ${p.matricula} - ${p.coche} | Exp: ${p.expediente} | Estado: ${p.estado}`;
-          if (p.fotosUrl) texto += ` | Fotos: ${p.fotosUrl}`;
+        const c = calcularDesglose(lista);
+        const titulo = filtroHistorialActual === 'HOY'
+          ? `HOJA DE CIERRE — ${new Date().toLocaleDateString('es-ES')} (${lista.length} servicios)`
+          : `RESUMEN PARTES (${filtroHistorialActual} — ${lista.length} servicios)`;
+
+        let texto = `${titulo}\n`;
+        texto += `Desglose: ${c.traslados} Traslados · ${c.base} Base · ${c.ris} RIS · ${c.fallidos} Fallidos · ${c.anulados} Anulados`;
+        if (c.pendientes) texto += ` · ${c.pendientes} Pendientes`;
+        texto += `\n\n`;
+
+        const ordenada = [...lista].reverse();
+        ordenada.forEach((p, i) => {
+          texto += `${i + 1}. [${p.fecha}${p.hora ? ' ' + p.hora : ''}] ${p.coche} (${p.matricula}) | Exp: ${p.expediente} | ${p.estado}\n`;
+          if (p.cliente) texto += `   Compañía: ${p.cliente}\n`;
+          if (p.recogida) texto += `   Recogida: ${p.recogida}\n`;
+          if (p.entrega) texto += `   Entrega: ${p.entrega}\n`;
+          const detalles = [];
+          if (p.averia) detalles.push(p.averia);
+          if (p.motivo) detalles.push(p.motivo);
+          if (p.autorizadoPor) detalles.push(`Autoriza: ${p.autorizadoPor}`);
+          if (p.kilometros !== '' && p.kilometros !== undefined) detalles.push(`${p.kilometros} km`);
+          if (detalles.length > 0) texto += `   Avería/Motivo: ${detalles.join(' | ')}\n`;
+          if (p.notasBase) texto += `   Notas: ${p.notasBase}\n`;
+          if (p.fotosUrl) texto += `   Fotos: ${p.fotosUrl}\n`;
           texto += `\n`;
         });
+
         navigator.clipboard.writeText(texto).then(() => {
           btnCopiarResumen.innerHTML = '<i class="fa-solid fa-check"></i><span>¡Copiado!</span>';
           setTimeout(() => {
-            btnCopiarResumen.innerHTML = '<i class="fa-solid fa-copy"></i><span>Copiar Resumen</span>';
+            btnCopiarResumen.innerHTML = '<i class="fa-solid fa-copy"></i><span>Copiar Cierre</span>';
           }, 2000);
         });
       });
 
       document.getElementById('btn-limpiar-historial').addEventListener('click', () => {
-        if (confirm('¿Seguro que quieres vaciar el historial de partes del móvil?')) {
-          localStorage.removeItem(STORAGE_KEY);
-          renderizarHistorial();
-          actualizarContadorBadge();
+        const lista = obtenerHistorial();
+        const recientes = lista.filter(p => diasDesdeHoy(normalizarFechaISO(p)) <= 7);
+        const antiguosCount = lista.length - recientes.length;
+
+        if (antiguosCount > 0) {
+          if (confirm(`¿Borrar ${antiguosCount} parte(s) de hace más de 7 días? Se conservarán los de la última semana.`)) {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(recientes));
+            renderizarHistorial();
+            actualizarContadorBadge();
+          }
+        } else if (lista.length > 0) {
+          if (confirm('No hay partes de más de 7 días. ¿Quieres vaciar TODO el historial del móvil?')) {
+            localStorage.removeItem(STORAGE_KEY);
+            renderizarHistorial();
+            actualizarContadorBadge();
+          }
         }
       });
 
+      refrescarEstadoNube();
+      seleccionarModo('TRASLADO');
       actualizarContadorBadge();
     });
   </script>
